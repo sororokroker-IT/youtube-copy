@@ -1,0 +1,3344 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copy of youtube</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        yt: {
+                            black: '#0f0f0f',
+                            dark: '#181818',
+                            card: '#222222',
+                            hover: '#272727',
+                            red: '#ff0000',
+                            redHover: '#cc0000',
+                            text: '#f1f1f1',
+                            muted: '#aaaaaa',
+                            lightBg: '#ffffff',
+                            lightCard: '#f2f2f2',
+                            lightHover: '#e5e5e5'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(150, 150, 150, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(150, 150, 150, 0.5);
+        }
+        /* Hide scrollbar for category pills */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Custom Range Input for Video Seeker */
+        input[type="range"].yt-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"].yt-slider::-webkit-slider-runnable-track {
+            height: 4px;
+            border-radius: 2px;
+        }
+        input[type="range"].yt-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 13px;
+            width: 13px;
+            border-radius: 50%;
+            background: #ff0000;
+            margin-top: -4.5px;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"].yt-slider:hover::-webkit-slider-thumb {
+            transform: scale(1.25);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-yt-lightBg text-gray-900 dark:bg-yt-black dark:text-yt-text font-sans antialiased selection:bg-yt-red selection:text-white transition-colors duration-200">
+
+    <!-- ================= HEADER / NAVBAR ================= -->
+    <header class="fixed top-0 left-0 right-0 h-16 bg-white/95 dark:bg-yt-black/95 backdrop-blur-md border-b border-gray-200 dark:border-white/10 z-40 px-3 sm:px-5 flex items-center justify-between gap-2">
+        
+        <!-- Left: Menu Toggle & Logo -->
+        <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+            <button id="sidebarToggleBtn" onclick="toggleSidebar()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-yt-hover transition-colors hidden md:flex items-center justify-center" title="Menyu">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+            
+            <a href="#" onclick="goHome(event)" class="flex items-center gap-2 group focus:outline-none">
+                <div class="w-9 h-6 bg-yt-red rounded-lg flex items-center justify-center shadow-sm group-hover:bg-yt-redHover transition-colors">
+                    <svg class="w-4 h-4 text-white fill-current ml-0.5" viewBox="0 0 24 24">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                </div>
+                <span class="font-extrabold text-lg sm:text-xl tracking-tight">Copy of youtube</span>
+            </a>
+        </div>
+
+        <!-- Center: Search Bar -->
+        <div class="flex-1 max-w-2xl mx-2 sm:mx-6">
+            <form onsubmit="handleSearch(event)" class="flex items-center w-full">
+                <div class="relative flex-1 flex items-center">
+                    <input 
+                        type="text" 
+                        id="searchInput"
+                        oninput="liveSearch(this.value)"
+                        placeholder="Qidirish..." 
+                        class="w-full h-10 pl-4 pr-9 rounded-l-full bg-gray-100 dark:bg-[#121212] border border-gray-300 dark:border-white/15 focus:border-blue-500 dark:focus:border-blue-500 focus:outline-none text-sm transition-colors"
+                    >
+                    <button 
+                        type="button" 
+                        id="clearSearchBtn"
+                        onclick="clearSearch()"
+                        class="hidden absolute right-2.5 p-1 rounded-full hover:bg-gray-200 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400"
+                        title="Tozalash"
+                    >
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <button 
+                    type="submit" 
+                    class="h-10 px-4 sm:px-5 rounded-r-full bg-gray-200 dark:bg-yt-card border border-l-0 border-gray-300 dark:border-white/15 hover:bg-gray-300 dark:hover:bg-yt-hover flex items-center justify-center transition-colors"
+                    title="Qidirish"
+                >
+                    <i data-lucide="search" class="w-5 h-5 text-gray-700 dark:text-gray-300"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Right: Upload Button & Theme Toggle -->
+        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <button 
+                onclick="openUploadModal()" 
+                class="flex items-center gap-1.5 h-9 sm:h-10 px-3 sm:px-4 rounded-full bg-gray-100 dark:bg-yt-card hover:bg-gray-200 dark:hover:bg-yt-hover font-medium text-sm transition-colors border border-gray-200 dark:border-white/10"
+                title="Yangi video qo'shish"
+            >
+                <i data-lucide="video" class="w-4 h-4 text-yt-red"></i>
+                <span class="hidden sm:inline">Video qo'shish</span>
+                <span class="sm:hidden font-bold">+</span>
+            </button>
+
+            <button 
+                id="themeToggleBtn" 
+                onclick="toggleTheme()" 
+                class="p-2.5 rounded-full hover:bg-gray-100 dark:hover:bg-yt-hover transition-colors"
+                title="Mavzuni o'zgartirish (Yorug' / Qorong'i)"
+            >
+                <i data-lucide="sun" id="sunIcon" class="w-5 h-5 hidden dark:block text-yellow-400"></i>
+                <i data-lucide="moon" id="moonIcon" class="w-5 h-5 block dark:hidden text-gray-700"></i>
+            </button>
+
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-tr from-yt-red to-orange-500 text-white font-bold text-sm flex items-center justify-center shadow-sm select-none" title="Sizning hisobingiz">
+                U
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN LAYOUT ================= -->
+    <div class="pt-16 flex min-h-screen pb-16 md:pb-0">
+        
+        <!-- Desktop Sidebar -->
+        <aside id="desktopSidebar" class="hidden md:flex flex-col w-60 shrink-0 fixed top-16 bottom-0 left-0 bg-white dark:bg-yt-black border-r border-gray-200 dark:border-white/10 px-3 py-4 overflow-y-auto transition-all duration-200 z-30">
+            <nav class="space-y-1">
+                <button onclick="setNav('home')" data-nav="home" class="nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors bg-gray-100 dark:bg-yt-hover font-semibold">
+                    <i data-lucide="home" class="w-5 h-5 shrink-0"></i>
+                    <span class="nav-label truncate">Bosh sahifa</span>
+                </button>
+                <button onclick="setNav('trending')" data-nav="trending" class="nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-gray-100 dark:hover:bg-yt-hover">
+                    <i data-lucide="flame" class="w-5 h-5 shrink-0"></i>
+                    <span class="nav-label truncate">Trenddagilar</span>
+                </button>
+                <button onclick="setNav('subscriptions')" data-nav="subscriptions" class="nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-gray-100 dark:hover:bg-yt-hover">
+                    <i data-lucide="tv-2" class="w-5 h-5 shrink-0"></i>
+                    <span class="nav-label truncate">Obunalar</span>
+                </button>
+                <button onclick="setNav('liked')" data-nav="liked" class="nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-gray-100 dark:hover:bg-yt-hover">
+                    <i data-lucide="thumbs-up" class="w-5 h-5 shrink-0"></i>
+                    <span class="nav-label truncate">Yoqtirganlar</span>
+                </button>
+            </nav>
+
+            <div class="my-4 border-t border-gray-200 dark:border-white/10 sidebar-extra"></div>
+
+            <!-- Subscriptions List in Sidebar -->
+            <div class="sidebar-extra px-3">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-yt-muted mb-3">Obuna bo'lingan kanallar</h3>
+                <div id="sidebarSubsList" class="space-y-2">
+                    <!-- Dynamic subscriptions -->
+                </div>
+            </div>
+
+            <div class="mt-auto pt-6 px-3 text-xs text-gray-400 dark:text-gray-500 sidebar-extra">
+                <p>© 2026 Copy of youtube</p>
+                <p class="mt-1">O'zbek tilidagi video platforma</p>
+            </div>
+        </aside>
+
+        <!-- Mobile Bottom Navigation -->
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 h-14 bg-white/95 dark:bg-yt-black/95 backdrop-blur-md border-t border-gray-200 dark:border-white/10 z-40 flex items-center justify-around px-1">
+            <button onclick="setNav('home')" data-nav="home" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-1 px-3 rounded-lg text-yt-red font-semibold">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px]">Bosh sahifa</span>
+            </button>
+            <button onclick="setNav('trending')" data-nav="trending" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-1 px-3 rounded-lg text-gray-600 dark:text-gray-400">
+                <i data-lucide="flame" class="w-5 h-5"></i>
+                <span class="text-[10px]">Trenddagilar</span>
+            </button>
+            <button onclick="setNav('subscriptions')" data-nav="subscriptions" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-1 px-3 rounded-lg text-gray-600 dark:text-gray-400">
+                <i data-lucide="tv-2" class="w-5 h-5"></i>
+                <span class="text-[10px]">Obunalar</span>
+            </button>
+            <button onclick="setNav('liked')" data-nav="liked" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-1 px-3 rounded-lg text-gray-600 dark:text-gray-400">
+                <i data-lucide="thumbs-up" class="w-5 h-5"></i>
+                <span class="text-[10px]">Yoqtirganlar</span>
+            </button>
+        </nav>
+
+        <!-- ================= CONTENT AREA ================= -->
+        <main id="mainContent" class="flex-1 md:ml-60 transition-all duration-200 w-full overflow-x-hidden">
+            
+            <!-- VIEW 1: HOME / GRID VIEW -->
+            <div id="gridView" class="p-4 sm:p-6 max-w-[1800px] mx-auto">
+                
+                <!-- Horizontal Category Pills -->
+                <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-4 mb-2 sticky top-16 bg-white/95 dark:bg-yt-black/95 backdrop-blur-sm z-20 pt-1">
+                    <button onclick="setCategory('Barchasi')" data-cat="Barchasi" class="cat-pill px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors bg-gray-900 text-white dark:bg-white dark:text-black">
+                        Barchasi
+                    </button>
+                    <button onclick="setCategory('Musiqa')" data-cat="Musiqa" class="cat-pill px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-yt-card dark:text-yt-text dark:hover:bg-yt-hover">
+                        Musiqa
+                    </button>
+                    <button onclick="setCategory('O\'yinlar')" data-cat="O'yinlar" class="cat-pill px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-yt-card dark:text-yt-text dark:hover:bg-yt-hover">
+                        O'yinlar
+                    </button>
+                    <button onclick="setCategory('Texnologiya')" data-cat="Texnologiya" class="cat-pill px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-yt-card dark:text-yt-text dark:hover:bg-yt-hover">
+                        Texnologiya
+                    </button>
+                    <button onclick="setCategory('Tabiat')" data-cat="Tabiat" class="cat-pill px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-yt-card dark:text-yt-text dark:hover:bg-yt-hover">
+                        Tabiat
+                    </button>
+                    <button onclick="setCategory('Komediya')" data-cat="Komediya" class="cat-pill px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-yt-card dark:text-yt-text dark:hover:bg-yt-hover">
+                        Komediya
+                    </button>
+                </div>
+
+                <!-- Section Header (shows when filtered) -->
+                <div id="sectionHeader" class="hidden mb-5 flex items-center justify-between">
+                    <h2 id="sectionTitle" class="text-xl font-bold"></h2>
+                    <button onclick="resetFilters()" class="text-sm text-blue-500 hover:underline font-medium">Barchasini ko'rsatish</button>
+                </div>
+
+                <!-- Video Cards Grid -->
+                <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-7">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden flex-col items-center justify-center py-20 text-center">
+                    <div class="w-16 h-16 rounded-full bg-gray-100 dark:bg-yt-card flex items-center justify-center mb-4">
+                        <i data-lucide="video-off" class="w-8 h-8 text-gray-400"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-1">Hech qanday video topilmadi</h3>
+                    <p class="text-sm text-gray-500 dark:text-yt-muted max-w-md mb-4">Qidiruv so'rovini o'zgartirib ko'ring yoki boshqa kategoriyani tanlang.</p>
+                    <button onclick="resetFilters()" class="px-5 py-2 rounded-full bg-yt-red hover:bg-yt-redHover text-white text-sm font-medium transition-colors">
+                        Bosh sahifaga qaytish
+                    </button>
+                </div>
+            </div>
+
+            <!-- VIEW 2: VIDEO WATCH PAGE -->
+            <div id="watchView" class="hidden p-4 sm:p-6 max-w-[1700px] mx-auto animate-fade-in">
+                
+                <!-- Back Button -->
+                <div class="mb-4">
+                    <button onclick="closeWatchView()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gray-100 dark:bg-yt-card hover:bg-gray-200 dark:hover:bg-yt-hover text-sm font-medium transition-colors">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Bosh sahifa</span>
+                    </button>
+                </div>
+
+                <div class="flex flex-col lg:flex-row gap-6">
+                    
+                    <!-- Left Column: Player, Info, Description, Comments -->
+                    <div class="flex-1 min-w-0">
+                        
+                        <!-- Video Player Container -->
+                        <div id="playerWrapper" class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden shadow-xl group select-none">
+                            
+                            <!-- Standard HTML5 Video Element -->
+                            <video id="mainVideoPlayer" class="w-full h-full object-contain bg-black" playsinline crossorigin="anonymous"></video>
+                            
+                            <!-- Procedural Canvas Fallback Player (guarantees 100% reliable playback even offline or if external MP4 fails) -->
+                            <canvas id="fallbackCanvasPlayer" class="hidden w-full h-full object-cover"></canvas>
+
+                            <!-- YouTube/Iframe Embed Container (if user adds a YouTube link) -->
+                            <iframe id="iframePlayer" class="hidden w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
+                            <!-- Big Center Play/Pause Overlay Indicator -->
+                            <div id="centerPlayIndicator" onclick="togglePlayPause()" class="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                                <div class="w-16 h-16 rounded-full bg-black/65 backdrop-blur-sm text-white flex items-center justify-center transform transition-transform hover:scale-110">
+                                    <i data-lucide="play" id="centerPlayIcon" class="w-8 h-8 fill-current ml-1"></i>
+                                </div>
+                            </div>
+
+                            <!-- Custom Video Controls Bar -->
+                            <div id="customControls" class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent pt-8 pb-3 px-4 transition-opacity duration-200">
+                                <!-- Seeker Bar -->
+                                <div class="mb-2 flex items-center">
+                                    <input type="range" id="seekSlider" min="0" max="100" value="0" step="0.1" class="yt-slider w-full bg-white/30 rounded-lg">
+                                </div>
+
+                                <div class="flex items-center justify-between text-white text-xs sm:text-sm">
+                                    <div class="flex items-center gap-3 sm:gap-4">
+                                        <!-- Play/Pause -->
+                                        <button onclick="togglePlayPause()" class="hover:text-yt-red transition-colors focus:outline-none" title="Ijro / Pauza">
+                                            <i data-lucide="play" id="ctrlPlayIcon" class="w-5 h-5 fill-current"></i>
+                                        </button>
+                                        <!-- Next Video -->
+                                        <button onclick="playNextRecommended()" class="hover:text-yt-red transition-colors focus:outline-none" title="Keyingi video">
+                                            <i data-lucide="skip-forward" class="w-5 h-5"></i>
+                                        </button>
+                                        <!-- Volume -->
+                                        <div class="flex items-center gap-1.5 group/vol">
+                                            <button onclick="toggleMute()" class="hover:text-yt-red transition-colors focus:outline-none" title="Ovoz">
+                                                <i data-lucide="volume-2" id="ctrlVolIcon" class="w-5 h-5"></i>
+                                            </button>
+                                            <input type="range" id="volSlider" min="0" max="1" step="0.05" value="1" oninput="changeVolume(this.value)" class="yt-slider w-14 sm:w-20 bg-white/30 rounded-lg hidden sm:block">
+                                        </div>
+                                        <!-- Time Display -->
+                                        <div class="font-mono text-xs text-gray-200">
+                                            <span id="currentTimeText">0:00</span> / <span id="durationText">0:00</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-3">
+                                        <!-- Playback Speed -->
+                                        <button onclick="cyclePlaybackSpeed()" id="speedBtn" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-xs font-semibold transition-colors" title="Ijro tezligi">
+                                            1x
+                                        </button>
+                                        <!-- Fullscreen -->
+                                        <button onclick="toggleFullscreen()" class="hover:text-yt-red transition-colors focus:outline-none" title="To'liq ekran">
+                                            <i data-lucide="maximize" class="w-5 h-5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Video Title -->
+                        <h1 id="watchTitle" class="text-lg sm:text-xl font-bold mt-4 leading-snug"></h1>
+
+                        <!-- Channel & Engagement Bar -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-3 pb-3 border-b border-gray-200 dark:border-white/10">
+                            
+                            <!-- Channel Info + Subscribe -->
+                            <div class="flex items-center justify-between sm:justify-start gap-3 sm:gap-4">
+                                <div class="flex items-center gap-3">
+                                    <div id="watchChannelAvatar" class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-base shrink-0 shadow-sm"></div>
+                                    <div>
+                                        <h3 id="watchChannelName" class="font-semibold text-sm sm:text-base flex items-center gap-1"></h3>
+                                        <p id="watchSubCount" class="text-xs text-gray-500 dark:text-yt-muted"></p>
+                                    </div>
+                                </div>
+
+                                <button 
+                                    id="subscribeBtn" 
+                                    onclick="toggleSubscribe()" 
+                                    class="px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 bg-gray-900 text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200"
+                                >
+                                    Obuna bo'lish
+                                </button>
+                            </div>
+
+                            <!-- Action Buttons: Like, Dislike, Share -->
+                            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                                <div class="flex items-center rounded-full bg-gray-100 dark:bg-yt-card border border-gray-200 dark:border-white/10 overflow-hidden">
+                                    <button 
+                                        id="likeBtn" 
+                                        onclick="toggleLike()" 
+                                        class="flex items-center gap-2 px-4 py-2 hover:bg-gray-200 dark:hover:bg-yt-hover text-sm font-medium transition-colors"
+                                    >
+                                        <i data-lucide="thumbs-up" id="likeIcon" class="w-4 h-4"></i>
+                                        <span id="likeCountText">0</span>
+                                    </button>
+                                    <div class="w-[1px] h-5 bg-gray-300 dark:bg-white/15"></div>
+                                    <button 
+                                        id="dislikeBtn" 
+                                        onclick="toggleDislike()" 
+                                        class="px-3.5 py-2 hover:bg-gray-200 dark:hover:bg-yt-hover text-sm font-medium transition-colors"
+                                        title="Yoqmadi"
+                                    >
+                                        <i data-lucide="thumbs-down" id="dislikeIcon" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+
+                                <button 
+                                    onclick="shareVideo()" 
+                                    class="flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 dark:bg-yt-card hover:bg-gray-200 dark:hover:bg-yt-hover border border-gray-200 dark:border-white/10 text-sm font-medium transition-colors shrink-0"
+                                >
+                                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                                    <span>Ulashish</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Expandable Description Box -->
+                        <div onclick="toggleDescription()" class="mt-4 p-3.5 rounded-xl bg-gray-100 dark:bg-yt-card hover:bg-gray-200/80 dark:hover:bg-yt-hover/90 cursor-pointer transition-colors">
+                            <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold mb-1.5">
+                                <span id="watchViews"></span>
+                                <span>•</span>
+                                <span id="watchDate"></span>
+                                <span id="watchCategoryTag" class="px-2 py-0.5 rounded-md bg-gray-200 dark:bg-white/10 text-xs font-medium"></span>
+                            </div>
+                            <p id="watchDescription" class="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-line line-clamp-2"></p>
+                            <button id="descToggleText" class="text-xs font-bold mt-2 text-gray-900 dark:text-white">Ko'proq ko'rsatish</button>
+                        </div>
+
+                        <!-- Comments Section ("Izohlar") -->
+                        <div class="mt-6">
+                            <div class="flex items-center gap-3 mb-5">
+                                <h3 class="text-lg font-bold"><span id="commentCount">0</span> ta izoh</h3>
+                            </div>
+
+                            <!-- Add Comment Form -->
+                            <form onsubmit="addComment(event)" class="flex items-start gap-3 mb-6">
+                                <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-yt-red to-orange-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                                    U
+                                </div>
+                                <div class="flex-1">
+                                    <input 
+                                        type="text" 
+                                        id="commentInput" 
+                                        onfocus="showCommentActions(true)"
+                                        placeholder="Izoh qoldiring..." 
+                                        class="w-full bg-transparent border-b border-gray-300 dark:border-white/20 focus:border-gray-900 dark:focus:border-white py-1.5 text-sm focus:outline-none transition-colors"
+                                    >
+                                    <div id="commentActions" class="hidden justify-end gap-2 mt-2.5">
+                                        <button type="button" onclick="cancelComment()" class="px-4 py-1.5 rounded-full text-sm font-medium hover:bg-gray-100 dark:hover:bg-yt-hover transition-colors">
+                                            Bekor qilish
+                                        </button>
+                                        <button type="submit" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors">
+                                            Izoh qoldirish
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <!-- Comments List -->
+                            <div id="commentsList" class="space-y-4">
+                                <!-- Dynamic comments -->
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Right Column: Up Next Recommendations -->
+                    <div class="w-full lg:w-[380px] xl:w-[410px] shrink-0">
+                        <h3 class="font-bold text-base mb-3 flex items-center justify-between">
+                            <span>Keyingi videolar</span>
+                            <span class="text-xs font-normal text-gray-500 dark:text-yt-muted">Tavsiya etilgan</span>
+                        </h3>
+                        <div id="recommendedList" class="space-y-3">
+                            <!-- Dynamic recommended video cards -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ================= ADD / UPLOAD VIDEO MODAL ================= -->
+    <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-yt-dark border border-gray-200 dark:border-white/15 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden animate-fade-in">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-white/10">
+                <h2 class="text-lg font-bold flex items-center gap-2">
+                    <i data-lucide="upload-cloud" class="w-5 h-5 text-yt-red"></i>
+                    <span>Yangi video qo'shish</span>
+                </h2>
+                <button onclick="closeUploadModal()" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-yt-hover transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAddVideo(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-yt-muted mb-1.5">Video sarlavhasi *</label>
+                    <input type="text" id="newVideoTitle" required placeholder="Masalan: Toshkent bo'ylab tungi sayohat 4K" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-yt-card border border-gray-300 dark:border-white/10 focus:border-yt-red focus:outline-none text-sm">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-yt-muted mb-1.5">Kanal nomi *</label>
+                        <input type="text" id="newVideoChannel" required placeholder="Masalan: UzVlog TV" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-yt-card border border-gray-300 dark:border-white/10 focus:border-yt-red focus:outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-yt-muted mb-1.5">Kategoriya</label>
+                        <select id="newVideoCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-yt-card border border-gray-300 dark:border-white/10 focus:border-yt-red focus:outline-none text-sm">
+                            <option value="Texnologiya">Texnologiya</option>
+                            <option value="Musiqa">Musiqa</option>
+                            <option value="O'yinlar">O'yinlar</option>
+                            <option value="Tabiat">Tabiat</option>
+                            <option value="Komediya">Komediya</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Source Selector Tabs -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-yt-muted mb-1.5">Video manbasi</label>
+                    <div class="flex gap-2 mb-3">
+                        <button type="button" id="tabUrlBtn" onclick="switchUploadSource('url')" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-yt-red text-white transition-colors">
+                            Havola (URL / YouTube)
+                        </button>
+                        <button type="button" id="tabFileBtn" onclick="switchUploadSource('file')" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-yt-card text-gray-700 dark:text-gray-300 transition-colors">
+                            Qurilmadan yuklash
+                        </button>
+                    </div>
+
+                    <div id="urlSourceInput">
+                        <input type="url" id="newVideoUrl" placeholder="MP4 havola yoki YouTube link (bo'sh qolsa maxsus video yaratiladi)" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-yt-card border border-gray-300 dark:border-white/10 focus:border-yt-red focus:outline-none text-sm">
+                    </div>
+
+                    <div id="fileSourceInput" class="hidden">
+                        <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-300 dark:border-white/20 rounded-xl cursor-pointer hover:bg-gray-50 dark:hover:bg-yt-card/60 transition-colors">
+                            <div class="flex flex-col items-center justify-center pt-2 pb-3">
+                                <i data-lucide="film" class="w-6 h-6 text-gray-400 mb-1"></i>
+                                <p id="selectedFileName" class="text-xs text-gray-500 dark:text-gray-400">MP4, WebM yoki OGG faylni tanlang</p>
+                            </div>
+                            <input type="file" id="newVideoFile" accept="video/*" class="hidden" onchange="handleFileSelect(this)">
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-yt-muted mb-1.5">Tavsif (ixtiyoriy)</label>
+                    <textarea id="newVideoDesc" rows="2" placeholder="Video haqida qisqacha ma'lumot..." class="w-full px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-yt-card border border-gray-300 dark:border-white/10 focus:border-yt-red focus:outline-none text-sm"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeUploadModal()" class="px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 dark:hover:bg-yt-hover transition-colors">
+                        Bekor qilish
+                    </button>
+                    <button type="submit" class="px-6 py-2 rounded-full bg-yt-red hover:bg-yt-redHover text-white text-sm font-semibold shadow-md transition-colors">
+                        Nashr qilish
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= TOAST NOTIFICATION ================= -->
+    <div id="toastNotification" class="fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-2">
+        <div class="bg-gray-900 dark:bg-white text-white dark:text-black px-5 py-2.5 rounded-full shadow-xl text-sm font-medium flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-green-500"></i>
+            <span id="toastMessage">Xabar</span>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // --- 1. INITIAL VIDEO DATA (Uzbek UI + Reliable Public MP4s + Procedural Canvas Fallback) ---
+        const initialVideos = [
+            {
+                id: 'v1',
+                title: 'Katta Quyon Sarguzashtlari (Big Buck Bunny) — To‘liq HD Multfilm',
+                channel: 'Animatsiya Studiyasi',
+                channelColor: '#e11d48',
+                subscribers: '480 ming obunachi',
+                views: '1,4 mln marta ko‘rildi',
+                viewsNum: 1400000,
+                uploadedAt: '3 kun oldin',
+                duration: '09:56',
+                category: 'Komediya',
+                trending: true,
+                likes: 42500,
+                liked: false,
+                disliked: false,
+                subscribed: true,
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+                thumbColors: ['#f43f5e', '#fb923c'],
+                thumbEmoji: '🐰',
+                description: 'O‘rmonning eng mehribon va ulkan quyoni hamda uchta sho‘x kemiruvchilar o‘rtasidagi kulgili sarguzashtlar! Blender Foundation tomonidan yaratilgan mashhur ochiq manbali 3D animatsion film.',
+                comments: [
+                    { user: 'Sardorbek', text: 'Bolaligimdan beri eng yaxshi ko‘rgan multfilmim! Sifati juda zo‘r ekan.', time: '2 soat oldin', color: '#2563eb' },
+                    { user: 'Madina_99', text: 'O‘zbek tilidagi platformada ko‘rish juda yoqimli 👍', time: '1 kun oldin', color: '#9333ea' }
+                ]
+            },
+            {
+                id: 'v2',
+                title: 'Kelajak Texnologiyalari va Sun’iy Intellekt 2026: Nimalar O‘zgardi?',
+                channel: 'Texno Olami UZ',
+                channelColor: '#2563eb',
+                subscribers: '215 ming obunachi',
+                views: '340 ming marta ko‘rildi',
+                viewsNum: 340000,
+                uploadedAt: '1 kun oldin',
+                duration: '14:20',
+                category: 'Texnologiya',
+                trending: true,
+                likes: 18900,
+                liked: false,
+                disliked: false,
+                subscribed: true,
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
+                thumbColors: ['#1d4ed8', '#06b6d4'],
+                thumbEmoji: '🤖',
+                description: 'Zamonaviy robototexnika, kvant kompyuterlari va sun’iy intellektning kundalik hayotimizga ta’siri haqida batafsil tahliliy ko‘rsatuv. Kanalimizga obuna bo‘lishni unutmang!',
+                comments: [
+                    { user: 'Doston Dev', text: 'Juda foydali ma’lumotlar! Davomini kutib qolamiz.', time: '5 soat oldin', color: '#059669' }
+                ]
+            },
+            {
+                id: 'v3',
+                title: 'Tinchlantiruvchi Tabiat Manzaralari va Yomg‘ir Sadosi — O‘qish va Dam Olish Uchun',
+                channel: 'Tabiat Mo‘jizalari',
+                channelColor: '#059669',
+                subscribers: '890 ming obunachi',
+                views: '2,8 mln marta ko‘rildi',
+                viewsNum: 2800000,
+                uploadedAt: '2 hafta oldin',
+                duration: '12:14',
+                category: 'Tabiat',
+                trending: false,
+                likes: 94000,
+                liked: true,
+                disliked: false,
+                subscribed: false,
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+                thumbColors: ['#047857', '#34d399'],
+                thumbEmoji: '🏔️',
+                description: 'Tog‘ cho‘qqilari, yam-yashil o‘rmonlar va tiniq sharsharalar manzarasi. Ishlash, dars tayyorlash yoki shunchaki hordiq chiqarish uchun ideal muhit.',
+                comments: [
+                    { user: 'Nilufar', text: 'Har kuni dars qilayotganda shuni qo‘yib qo‘yaman, asablarni tinchlantiradi.', time: '3 kun oldin', color: '#d97706' }
+                ]
+            },
+            {
+                id: 'v4',
+                title: 'Sintel — Ajdarho Izidan (Fantastik Sarguzasht Film)',
+                channel: 'Kino Teatr UZ',
+                channelColor: '#7c3aed',
+                subscribers: '610 ming obunachi',
+                views: '950 ming marta ko‘rildi',
+                viewsNum: 950000,
+                uploadedAt: '5 kun oldin',
+                duration: '14:48',
+                category: 'O\'yinlar',
+                trending: true,
+                likes: 51200,
+                liked: false,
+                disliked: false,
+                subscribed: false,
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
+                thumbColors: ['#6d28d9', '#ec4899'],
+                thumbEmoji: '🐉',
+                description: 'Yosh jangchi qiz Sintel o‘zining kichik do‘sti — ajdarho bolasini qutqarish uchun xavfli va uzoq safarga otlanadi. Ajoyib grafika va ta’sirli syujet.',
+                comments: [
+                    { user: 'Jasurbek', text: 'Oxiri juda ta’sirli tugaydi, ko‘zga yosh keladi.', time: '4 kun oldin', color: '#dc2626' }
+                ]
+            },
+            {
+                id: 'v5',
+                title: 'Lo-Fi Beats & O‘zbek Milliy Ohanglari — Kechki Chilling Mix',
+                channel: 'Musiqa To‘lqini',
+                channelColor: '#db2777',
+                subscribers: '330 ming obunachi',
+                views: '620 ming marta ko‘rildi',
+                viewsNum: 620000,
+                uploadedAt: '1 hafta oldin',
+                duration: '10:53',
+                category: 'Musiqa',
+                trending: false,
+                likes: 28400,
+                liked: false,
+                disliked: false,
+                subscribed: true,
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+                thumbColors: ['#be185d', '#6366f1'],
+                thumbEmoji: '🎧',
+                description: 'Zamonaviy lo-fi ritmlari va mayin elektron musiqalar to‘plami. Kechki sayr va kod yozish uchun ajoyib hamroh.',
+                comments: []
+            },
+            {
+                id: 'v6',
+                title: 'Eng Qiziqarli Avtopoyga va Tezlik Sinovi — Yangi Sportkarlar',
+                channel: 'Avto Drayv UZ',
+                channelColor: '#ea580c',
+                subscribers: '540 ming obunachi',
+                views: '780 ming marta ko‘rildi',
+                viewsNum: 780000,
+                uploadedAt: '4 kun oldin',
+                duration: '08:30',
+                category: 'O\'yinlar',
+                trending: true,
+                likes: 31000,
+                liked: false,
+                disliked: false,
+                subscribed: false,
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+                thumbColors: ['#c2410c', '#eab308'],
+                thumbEmoji: '🏎️',
+                description: 'Eng so‘nggi rusumdagi sport avtomobillarining trek sinovlari va tezlik ko‘rsatkichlari. Qaysi biri g‘olib bo‘ladi?',
+                comments: [
+                    { user: 'Azizbek', text: 'Motor ovozi shunchaki dahshat! 🔥', time: '12 soat oldin', color: '#0284c7' }
+                ]
+            },
+            {
+                id: 'v7',
+                title: 'Dasturlashni Noldan O‘rganish: JavaScript va Web Dizayn Asoslari',
+                channel: 'IT Akademiya',
+                channelColor: '#0284c7',
+                subscribers: '195 ming obunachi',
+                views: '120 ming marta ko‘rildi',
+                viewsNum: 120000,
+                uploadedAt: '2 kun oldin',
+                duration: '15:10',
+                category: 'Texnologiya',
+                trending: false,
+                likes: 9800,
+                liked: false,
+                disliked: false,
+                subscribed: false,
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
+                thumbColors: ['#0369a1', '#14b8a6'],
+                thumbEmoji: '💻',
+                description: 'Zamonaviy veb-saytlar yaratish sirlari. HTML, CSS va JavaScript yordamida o‘z loyihangizni bugunoq boshlang!',
+                comments: [
+                    { user: 'Shohrux', text: 'Rahmat ustoz, juda tushunarli tushuntiribsiz.', time: '1 kun oldin', color: '#4f46e5' }
+                ]
+            },
+            {
+                id: 'v8',
+                title: 'Kulgili Kadrlar va Quvnoq Lahzalar To‘plami #14',
+                channel: 'Quvnoq TV',
+                channelColor: '#d97706',
+                subscribers: '720 ming obunachi',
+                views: '1,9 mln marta ko‘rildi',
+                viewsNum: 1900000,
+                uploadedAt: '6 kun oldin',
+                duration: '07:45',
+                category: 'Komediya',
+                trending: true,
+                likes: 67300,
+                liked: false,
+                disliked: false,
+                subscribed: false,
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4',
+                thumbColors: ['#b45309', '#f59e0b'],
+                thumbEmoji: '😂',
+                description: 'Kayfiyatingizni ko‘tarish uchun eng sara kulgili vaziyatlar va hayvonlarning antiqa qiliqlari!',
+                comments: []
+            }
+        ];
+
+        // --- 2. APP STATE ---
+        let videos = [...initialVideos];
+        let currentNav = 'home'; // 'home', 'trending', 'subscriptions', 'liked'
+        let currentCategory = 'Barchasi';
+        let searchQuery = '';
+        let currentWatchVideo = null;
+        let isSidebarCollapsed = false;
+        let uploadSourceType = 'url';
+        let selectedLocalFileUrl = null;
+        let descriptionExpanded = false;
+        let playbackSpeeds = [0.5, 1, 1.25, 1.5, 2];
+        let currentSpeedIdx = 1;
+
+        // Procedural Canvas Player State (Fallback if external MP4 is blocked/offline)
+        let usingFallbackCanvas = false;
+        let canvasAnimId = null;
+        let canvasIsPlaying = false;
+        let canvasStartTime = 0;
+        let canvasElapsed = 0;
+        const CANVAS_DURATION = 45; // 45 seconds loopable procedural video
+
+        // --- 3. DOM ELEMENTS ---
+        const videoEl = document.getElementById('mainVideoPlayer');
+        const canvasEl = document.getElementById('fallbackCanvasPlayer');
+        const iframeEl = document.getElementById('iframePlayer');
+        const customControls = document.getElementById('customControls');
+        const centerPlayIndicator = document.getElementById('centerPlayIndicator');
+        const seekSlider = document.getElementById('seekSlider');
+
+        // --- 4. INITIALIZATION ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderSidebarSubscriptions();
+            renderVideoGrid();
+            setupVideoPlayerEvents();
+        });
+
+        // --- 5. NAVIGATION & FILTERING ---
+        function setNav(nav) {
+            currentNav = nav;
+            closeWatchView(false);
+
+            // Update Desktop Nav styles
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                const isActive = btn.dataset.nav === nav;
+                btn.classList.toggle('bg-gray-100', isActive);
+                btn.classList.toggle('dark:bg-yt-hover', isActive);
+                btn.classList.toggle('font-semibold', isActive);
+            });
+
+            // Update Mobile Nav styles
+            document.querySelectorAll('.mobile-nav-item').forEach(btn => {
+                const isActive = btn.dataset.nav === nav;
+                btn.classList.toggle('text-yt-red', isActive);
+                btn.classList.toggle('font-semibold', isActive);
+                btn.classList.toggle('text-gray-600', !isActive);
+                btn.classList.toggle('dark:text-gray-400', !isActive);
+            });
+
+            renderVideoGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.cat-pill').forEach(pill => {
+                const isActive = pill.dataset.cat === category;
+                if (isActive) {
+                    pill.className = 'cat-pill px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors bg-gray-900 text-white dark:bg-white dark:text-black';
+                } else {
+                    pill.className = 'cat-pill px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-yt-card dark:text-yt-text dark:hover:bg-yt-hover';
+                }
+            });
+            renderVideoGrid();
+        }
+
+        function handleSearch(e) {
+            e.preventDefault();
+            const val = document.getElementById('searchInput').value;
+            liveSearch(val);
+            if (!document.getElementById('watchView').classList.contains('hidden')) {
+                closeWatchView();
+            }
+        }
+
+        function liveSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            const clearBtn = document.getElementById('clearSearchBtn');
+            clearBtn.classList.toggle('hidden', searchQuery.length === 0);
+            
+            if (!document.getElementById('watchView').classList.contains('hidden') && searchQuery.length > 0) {
+                closeWatchView();
+            }
+            renderVideoGrid();
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            liveSearch('');
+        }
+
+        function resetFilters() {
+            currentNav = 'home';
+            currentCategory = 'Barchasi';
+            clearSearch();
+            setNav('home');
+            setCategory('Barchasi');
+        }
+
+        function goHome(e) {
+            if (e) e.preventDefault();
+            resetFilters();
+        }
+
+        // --- 6. RENDER VIDEO GRID ---
+        function renderVideoGrid() {
+            const grid = document.getElementById('videoGrid');
+            const emptyState = document.getElementById('emptyState');
+            const sectionHeader = document.getElementById('sectionHeader');
+            const sectionTitle = document.getElementById('sectionTitle');
+
+            let filtered = videos.filter(v => {
+                // Nav filter
+                if (currentNav === 'trending' && !v.trending) return false;
+                if (currentNav === 'subscriptions' && !v.subscribed) return false;
+                if (currentNav === 'liked' && !v.liked) return false;
+
+                // Category filter
+                if (currentCategory !== 'Barchasi' && v.category !== currentCategory) return false;
+
+                // Search filter
+                if (searchQuery) {
+                    const matchTitle = v.title.toLowerCase().includes(searchQuery);
+                    const matchChannel = v.channel.toLowerCase().includes(searchQuery);
+                    const matchCat = v.category.toLowerCase().includes(searchQuery);
+                    if (!matchTitle && !matchChannel && !matchCat) return false;
+                }
+                return true;
+            });
+
+            // Sort trending by views
+            if (currentNav === 'trending') {
+                filtered.sort((a, b) => b.viewsNum - a.viewsNum);
+            }
+
+            // Show section title if not default home view
+            const navTitles = {
+                trending: '🔥 Trenddagi videolar',
+                subscriptions: '📺 Obuna bo‘lingan kanallar',
+                liked: '👍 Yoqtirgan videolaringiz'
+            };
+
+            if (currentNav !== 'home' || searchQuery) {
+                sectionHeader.classList.remove('hidden');
+                sectionTitle.textContent = searchQuery 
+                    ? `"${document.getElementById('searchInput').value}" bo‘yicha natijalar` 
+                    : navTitles[currentNav];
+            } else {
+                sectionHeader.classList.add('hidden');
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            grid.innerHTML = filtered.map(video => `
+                <article onclick="openWatchView('${video.id}')" class="group cursor-pointer flex flex-col animate-fade-in">
+                    <!-- Thumbnail -->
+                    <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-gray-200 dark:bg-yt-card mb-3 shadow-sm">
+                        <div class="w-full h-full flex flex-col items-center justify-center p-4 text-white transition-transform duration-300 group-hover:scale-105"
+                             style="background: linear-gradient(135deg, ${video.thumbColors[0]}, ${video.thumbColors[1]});">
+                            <span class="text-4xl sm:text-5xl mb-2 drop-shadow-md transform group-hover:scale-110 transition-transform">${video.thumbEmoji}</span>
+                            <span class="text-xs font-bold uppercase tracking-wider bg-black/30 backdrop-blur-sm px-2.5 py-0.5 rounded-full">
+                                ${video.category}
+                            </span>
+                        </div>
+                        
+                        <!-- Hover Play Overlay -->
+                        <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <div class="w-11 h-11 rounded-full bg-black/70 text-white flex items-center justify-center backdrop-blur-sm">
+                                <i data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>
+                            </div>
+                        </div>
+
+                        <!-- Duration Badge -->
+                        <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/85 text-white text-xs font-semibold">
+                            ${video.duration}
+                        </span>
+                    </div>
+
+                    <!-- Meta Info -->
+                    <div class="flex gap-3 items-start pr-1">
+                        <div class="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0 mt-0.5 shadow-sm"
+                             style="background-color: ${video.channelColor}">
+                            ${video.channel.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="font-semibold text-[15px] leading-snug line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                                ${escapeHtml(video.title)}
+                            </h3>
+                            <p class="text-xs sm:text-[13px] text-gray-600 dark:text-yt-muted mt-1 flex items-center gap-1 hover:text-gray-900 dark:hover:text-white">
+                                <span class="truncate">${escapeHtml(video.channel)}</span>
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-gray-400 shrink-0"></i>
+                            </p>
+                            <p class="text-xs text-gray-500 dark:text-yt-muted mt-0.5">
+                                ${video.views} • ${video.uploadedAt}
+                            </p>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderSidebarSubscriptions() {
+            const container = document.getElementById('sidebarSubsList');
+            const subbedVideos = videos.filter(v => v.subscribed);
+            
+            // Unique channels
+            const uniqueChannels = [];
+            const seen = new Set();
+            subbedVideos.forEach(v => {
+                if (!seen.has(v.channel)) {
+                    seen.add(v.channel);
+                    uniqueChannels.push(v);
+                }
+            });
+
+            if (uniqueChannels.length === 0) {
+                container.innerHTML = `<p class="text-xs text-gray-400 italic">Hozircha obunalar yo'q</p>`;
+                return;
+            }
+
+            container.innerHTML = uniqueChannels.map(ch => `
+                <button onclick="openWatchView('${ch.id}')" class="w-full flex items-center gap-3 py-1.5 px-2 rounded-lg hover:bg-gray-100 dark:hover:bg-yt-hover transition-colors text-left">
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0" style="background-color: ${ch.channelColor}">
+                        ${ch.channel.charAt(0).toUpperCase()}
+                    </span>
+                    <span class="text-sm truncate">${escapeHtml(ch.channel)}</span>
+                </button>
+            `).join('');
+        }
+
+        // --- 7. WATCH VIEW & VIDEO PLAYER ---
+        function openWatchView(videoId) {
+            const video = videos.find(v => v.id === videoId);
+            if (!video) return;
+
+            currentWatchVideo = video;
+            descriptionExpanded = false;
+
+            // Switch views
+            document.getElementById('gridView').classList.add('hidden');
+            document.getElementById('watchView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Populate Metadata
+            document.getElementById('watchTitle').textContent = video.title;
+            document.getElementById('watchChannelName').innerHTML = `${escapeHtml(video.channel)} <i data-lucide="check-circle-2" class="w-4 h-4 text-gray-400"></i>`;
+            document.getElementById('watchSubCount').textContent = video.subscribers;
+            
+            const avatar = document.getElementById('watchChannelAvatar');
+            avatar.textContent = video.channel.charAt(0).toUpperCase();
+            avatar.style.backgroundColor = video.channelColor;
+
+            document.getElementById('watchViews').textContent = video.views;
+            document.getElementById('watchDate').textContent = video.uploadedAt;
+            document.getElementById('watchCategoryTag').textContent = `#${video.category}`;
+            
+            const descEl = document.getElementById('watchDescription');
+            descEl.textContent = video.description;
+            descEl.classList.add('line-clamp-2');
+            document.getElementById('descToggleText').textContent = "Ko'proq ko'rsatish";
+
+            updateEngagementUI();
+            renderComments();
+            renderRecommendations(video.id);
+            loadVideoSource(video);
+            lucide.createIcons();
+        }
+
+        function closeWatchView(rerender = true) {
+            stopAllPlayers();
+            currentWatchVideo = null;
+            document.getElementById('watchView').classList.add('hidden');
+            document.getElementById('gridView').classList.remove('hidden');
+            if (rerender) renderVideoGrid();
+        }
+
+        function stopAllPlayers() {
+            videoEl.pause();
+            videoEl.removeAttribute('src');
+            videoEl.load();
+            
+            iframeEl.src = '';
+            iframeEl.classList.add('hidden');
+
+            stopCanvasFallback();
+            canvasEl.classList.add('hidden');
+            videoEl.classList.remove('hidden');
+            customControls.classList.remove('hidden');
+            centerPlayIndicator.classList.remove('hidden');
+        }
+
+        function loadVideoSource(video) {
+            stopAllPlayers();
+            currentSpeedIdx = 1;
+            document.getElementById('speedBtn').textContent = '1x';
+
+            // Check if YouTube URL
+            const ytEmbedUrl = parseYouTubeEmbed(video.videoUrl);
+            if (ytEmbedUrl) {
+                videoEl.classList.add('hidden');
+                customControls.classList.add('hidden');
+                centerPlayIndicator.classList.add('hidden');
+                iframeEl.classList.remove('hidden');
+                iframeEl.src = ytEmbedUrl;
+                return;
+            }
+
+            // If no URL provided (e.g. custom video without URL), launch procedural canvas player directly
+            if (!video.videoUrl) {
+                startCanvasFallback(video);
+                return;
+            }
+
+            // Try loading standard HTML5 MP4/Blob video
+            usingFallbackCanvas = false;
+            videoEl.classList.remove('hidden');
+            videoEl.src = video.videoUrl;
+            videoEl.playbackRate = 1;
+            
+            const playPromise = videoEl.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    updatePlayIcons(true);
+                }).catch(() => {
+                    // Autoplay blocked or source unreachable -> fallback if error occurs
+                    updatePlayIcons(false);
+                });
+            }
+        }
+
+        function parseYouTubeEmbed(url) {
+            if (!url) return null;
+            const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+            const match = url.match(regExp);
+            return match && match[1] ? `https://www.youtube.com/embed/${match[1]}?autoplay=1` : null;
+        }
+
+        // --- 8. HTML5 PLAYER CONTROLS & PROCEDURAL CANVAS FALLBACK ---
+        function setupVideoPlayerEvents() {
+            // If HTML5 video fails to load (e.g., offline or CORS), seamlessly switch to Canvas Player
+            videoEl.addEventListener('error', () => {
+                if (currentWatchVideo && !usingFallbackCanvas) {
+                    startCanvasFallback(currentWatchVideo);
+                }
+            });
+
+            videoEl.addEventListener('timeupdate', () => {
+                if (usingFallbackCanvas) return;
+                const current = videoEl.currentTime;
+                const dur = videoEl.duration || 1;
+                seekSlider.value = (current / dur) * 100;
+                document.getElementById('currentTimeText').textContent = formatTime(current);
+                document.getElementById('durationText').textContent = formatTime(dur);
+            });
+
+            videoEl.addEventListener('play', () => updatePlayIcons(true));
+            videoEl.addEventListener('pause', () => updatePlayIcons(false));
+            videoEl.addEventListener('ended', () => updatePlayIcons(false));
+
+            seekSlider.addEventListener('input', (e) => {
+                const pct = parseFloat(e.target.value) / 100;
+                if (usingFallbackCanvas) {
+                    canvasElapsed = pct * CANVAS_DURATION;
+                    canvasStartTime = performance.now() - canvasElapsed * 1000;
+                } else if (videoEl.duration) {
+                    videoEl.currentTime = pct * videoEl.duration;
+                }
+            });
+        }
+
+        function togglePlayPause() {
+            if (usingFallbackCanvas) {
+                canvasIsPlaying = !canvasIsPlaying;
+                if (canvasIsPlaying) {
+                    canvasStartTime = performance.now() - canvasElapsed * 1000;
+                    runCanvasLoop();
+                }
+                updatePlayIcons(canvasIsPlaying);
+                return;
+            }
+
+            if (videoEl.paused) {
+                videoEl.play();
+            } else {
+                videoEl.pause();
+            }
+        }
+
+        function updatePlayIcons(isPlaying) {
+            const ctrlIcon = document.getElementById('ctrlPlayIcon');
+            const centerIcon = document.getElementById('centerPlayIcon');
+            const iconName = isPlaying ? 'pause' : 'play';
+            
+            ctrlIcon.setAttribute('data-lucide', iconName);
+            centerIcon.setAttribute('data-lucide', iconName);
+            lucide.createIcons();
+        }
+
+        function toggleMute() {
+            if (usingFallbackCanvas) return;
+            videoEl.muted = !videoEl.muted;
+            const volIcon = document.getElementById('ctrlVolIcon');
+            volIcon.setAttribute('data-lucide', videoEl.muted ? 'volume-x' : 'volume-2');
+            lucide.createIcons();
+        }
+
+        function changeVolume(val) {
+            if (usingFallbackCanvas) return;
+            videoEl.volume = parseFloat(val);
+            videoEl.muted = val == 0;
+            const volIcon = document.getElementById('ctrlVolIcon');
+            volIcon.setAttribute('data-lucide', val == 0 ? 'volume-x' : 'volume-2');
+            lucide.createIcons();
+        }
+
+        function cyclePlaybackSpeed() {
+            currentSpeedIdx = (currentSpeedIdx + 1) % playbackSpeeds.length;
+            const speed = playbackSpeeds[currentSpeedIdx];
+            videoEl.playbackRate = speed;
+            document.getElementById('speedBtn').textContent = `${speed}x`;
+        }
+
+        function toggleFullscreen() {
+            const wrapper = document.getElementById('playerWrapper');
+            if (!document.fullscreenElement) {
+                wrapper.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        // Built-in HTML5 Canvas Procedural Video Player (100% reliable fallback)
+        function startCanvasFallback(video) {
+            usingFallbackCanvas = true;
+            videoEl.classList.add('hidden');
+            canvasEl.classList.remove('hidden');
+            
+            canvasElapsed = 0;
+            canvasStartTime = performance.now();
+            canvasIsPlaying = true;
+            updatePlayIcons(true);
+            runCanvasLoop();
+        }
+
+        function stopCanvasFallback() {
+            usingFallbackCanvas = false;
+            canvasIsPlaying = false;
+            if (canvasAnimId) {
+                cancelAnimationFrame(canvasAnimId);
+                canvasAnimId = null;
+            }
+        }
+
+        function runCanvasLoop() {
+            if (!usingFallbackCanvas || !currentWatchVideo) return;
+
+            const ctx = canvasEl.getContext('2d');
+            if (canvasEl.width !== canvasEl.clientWidth || canvasEl.height !== canvasEl.clientHeight) {
+                canvasEl.width = canvasEl.clientWidth || 800;
+                canvasEl.height = canvasEl.clientHeight || 450;
+            }
+
+            if (canvasIsPlaying) {
+                const speed = playbackSpeeds[currentSpeedIdx];
+                canvasElapsed = ((performance.now() - canvasStartTime) / 1000) * speed;
+                if (canvasElapsed >= CANVAS_DURATION) {
+                    canvasElapsed = 0;
+                    canvasStartTime = performance.now();
+                }
+                seekSlider.value = (canvasElapsed / CANVAS_DURATION) * 100;
+                document.getElementById('currentTimeText').textContent = formatTime(canvasElapsed);
+                document.getElementById('durationText').textContent = formatTime(CANVAS_DURATION);
+            }
+
+            const w = canvasEl.width;
+            const h = canvasEl.height;
+            const t = canvasElapsed;
+
+            // Animated Gradient Background
+            const grad = ctx.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0, currentWatchVideo.thumbColors[0]);
+            grad.addColorStop(1, currentWatchVideo.thumbColors[1]);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Animated Floating Geometric Shapes
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+            for (let i = 0; i < 6; i++) {
+                const x = (w * 0.2 * i + Math.sin(t * 1.2 + i) * 60 + w) % w;
+                const y = (h * 0.5 + Math.cos(t * 0.9 + i * 1.5) * (h * 0.3));
+                const r = 30 + (i * 12);
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Equalizer Bars
+            const barCount = 24;
+            const barWidth = (w * 0.5) / barCount;
+            const startX = w * 0.25;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+            for (let i = 0; i < barCount; i++) {
+                const barH = canvasIsPlaying 
+                    ? (Math.abs(Math.sin(t * 5 + i * 0.6)) * 55 + 10) 
+                    : 12;
+                ctx.fillRect(startX + i * (barWidth + 3), h * 0.72 - barH, barWidth, barH);
+            }
+
+            // Center Emoji & Title
+            ctx.font = `${Math.floor(h * 0.16)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(currentWatchVideo.thumbEmoji, w / 2, h * 0.36);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `bold ${Math.max(16, Math.floor(w * 0.026))}px Inter, sans-serif`;
+            ctx.fillText(currentWatchVideo.title.slice(0, 48), w / 2, h * 0.52);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.font = `500 ${Math.max(12, Math.floor(w * 0.017))}px Inter, sans-serif`;
+            ctx.fillText(`${currentWatchVideo.channel} • Jonli Vizual Oqim`, w / 2, h * 0.59);
+
+            if (canvasIsPlaying) {
+                canvasAnimId = requestAnimationFrame(runCanvasLoop);
+            }
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds) || seconds < 0) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        // --- 9. ENGAGEMENT: LIKE, DISLIKE, SUBSCRIBE, SHARE, DESCRIPTION ---
+        function updateEngagementUI() {
+            if (!currentWatchVideo) return;
+
+            // Subscribe Button
+            const subBtn = document.getElementById('subscribeBtn');
+            if (currentWatchVideo.subscribed) {
+                subBtn.textContent = "Obuna bo'lingan ✓";
+                subBtn.className = "px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-yt-card dark:text-white dark:hover:bg-yt-hover border border-gray-300 dark:border-white/15";
+            } else {
+                subBtn.textContent = "Obuna bo'lish";
+                subBtn.className = "px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 bg-gray-900 text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200";
+            }
+
+            // Like & Dislike
+            const likeBtn = document.getElementById('likeBtn');
+            const dislikeBtn = document.getElementById('dislikeBtn');
+            document.getElementById('likeCountText').textContent = formatCompactNumber(currentWatchVideo.likes);
+
+            likeBtn.classList.toggle('text-blue-600', currentWatchVideo.liked);
+            likeBtn.classList.toggle('dark:text-blue-400', currentWatchVideo.liked);
+            likeBtn.classList.toggle('font-bold', currentWatchVideo.liked);
+
+            dislikeBtn.classList.toggle('text-yt-red', currentWatchVideo.disliked);
+        }
+
+        function toggleSubscribe() {
+            if (!currentWatchVideo) return;
+            const newState = !currentWatchVideo.subscribed;
+            // Sync subscription across all videos of the same channel
+            videos.forEach(v => {
+                if (v.channel === currentWatchVideo.channel) {
+                    v.subscribed = newState;
+                }
+            });
+            updateEngagementUI();
+            renderSidebarSubscriptions();
+            showToast(newState ? `${currentWatchVideo.channel} kanaliga obuna bo'ldingiz` : 'Obuna bekor qilindi');
+        }
+
+        function toggleLike() {
+            if (!currentWatchVideo) return;
+            if (currentWatchVideo.liked) {
+                currentWatchVideo.liked = false;
+                currentWatchVideo.likes--;
+            } else {
+                currentWatchVideo.liked = true;
+                currentWatchVideo.likes++;
+                if (currentWatchVideo.disliked) currentWatchVideo.disliked = false;
+            }
+            updateEngagementUI();
+        }
+
+        function toggleDislike() {
+            if (!currentWatchVideo) return;
+            if (currentWatchVideo.disliked) {
+                currentWatchVideo.disliked = false;
+            } else {
+                currentWatchVideo.disliked = true;
+                if (currentWatchVideo.liked) {
+                    currentWatchVideo.liked = false;
+                    currentWatchVideo.likes--;
+                }
+            }
+            updateEngagementUI();
+        }
+
+        function shareVideo() {
+            const dummyUrl = `${window.location.origin}/watch?v=${currentWatchVideo ? currentWatchVideo.id : 'video'}`;
+            const tempInput = document.createElement('input');
+            tempInput.value = dummyUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {}
+            document.body.removeChild(tempInput);
+            showToast('Video havolasi nusxalandi!');
+        }
+
+        function toggleDescription() {
+            descriptionExpanded = !descriptionExpanded;
+            const descEl = document.getElementById('watchDescription');
+            const toggleText = document.getElementById('descToggleText');
+            if (descriptionExpanded) {
+                descEl.classList.remove('line-clamp-2');
+                toggleText.textContent = "Kamroq ko'rsatish";
+            } else {
+                descEl.classList.add('line-clamp-2');
+                toggleText.textContent = "Ko'proq ko'rsatish";
+            }
+        }
+
+        // --- 10. COMMENTS SECTION ---
+        function showCommentActions(show) {
+            const actions = document.getElementById('commentActions');
+            if (show) {
+                actions.classList.remove('hidden');
+                actions.classList.add('flex');
+            } else {
+                actions.classList.add('hidden');
+                actions.classList.remove('flex');
+            }
+        }
+
+        function cancelComment() {
+            document.getElementById('commentInput').value = '';
+            showCommentActions(false);
+        }
+
+        function addComment(e) {
+            e.preventDefault();
+            if (!currentWatchVideo) return;
+            const input = document.getElementById('commentInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            currentWatchVideo.comments.unshift({
+                user: 'Siz (Foydalanuvchi)',
+                text: text,
+                time: 'Hozirgina',
+                color: '#ff0000'
+            });
+
+            input.value = '';
+            showCommentActions(false);
+            renderComments();
+            showToast('Izohingiz qo‘shildi!');
+        }
+
+        function renderComments() {
+            if (!currentWatchVideo) return;
+            const list = document.getElementById('commentsList');
+            const countEl = document.getElementById('commentCount');
+            countEl.textContent = currentWatchVideo.comments.length;
+
+            if (currentWatchVideo.comments.length === 0) {
+                list.innerHTML = `<p class="text-sm text-gray-500 dark:text-yt-muted py-4">Hozircha izohlar yo'q. Birinchi bo'lib fikr bildiring!</p>`;
+                return;
+            }
+
+            list.innerHTML = currentWatchVideo.comments.map(c => `
+                <div class="flex items-start gap-3 animate-fade-in">
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0 mt-0.5"
+                         style="background-color: ${c.color}">
+                        ${c.user.charAt(0).toUpperCase()}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold">${escapeHtml(c.user)}</span>
+                            <span class="text-xs text-gray-500 dark:text-yt-muted">${c.time}</span>
+                        </div>
+                        <p class="text-sm mt-1 text-gray-800 dark:text-gray-200 break-words">${escapeHtml(c.text)}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- 11. RECOMMENDATIONS ("Keyingi videolar") ---
+        function renderRecommendations(currentId) {
+            const list = document.getElementById('recommendedList');
+            const recs = videos.filter(v => v.id !== currentId);
+
+            list.innerHTML = recs.map(v => `
+                <div onclick="openWatchView('${v.id}')" class="flex gap-2.5 cursor-pointer group">
+                    <div class="relative w-40 aspect-video rounded-lg overflow-hidden shrink-0 bg-gray-200 dark:bg-yt-card">
+                        <div class="w-full h-full flex items-center justify-center text-white transition-transform duration-200 group-hover:scale-105"
+                             style="background: linear-gradient(135deg, ${v.thumbColors[0]}, ${v.thumbColors[1]});">
+                            <span class="text-2xl">${v.thumbEmoji}</span>
+                        </div>
+                        <span class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/85 text-white text-[10px] font-semibold">
+                            ${v.duration}
+                        </span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="text-sm font-semibold leading-snug line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                            ${escapeHtml(v.title)}
+                        </h4>
+                        <p class="text-xs text-gray-600 dark:text-yt-muted mt-1 truncate">${escapeHtml(v.channel)}</p>
+                        <p class="text-[11px] text-gray-500 dark:text-yt-muted mt-0.5">${v.views}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function playNextRecommended() {
+            if (!currentWatchVideo) return;
+            const idx = videos.findIndex(v => v.id === currentWatchVideo.id);
+            const nextVideo = videos[(idx + 1) % videos.length];
+            openWatchView(nextVideo.id);
+        }
+
+        // --- 12. UPLOAD / ADD NEW VIDEO MODAL ---
+        function openUploadModal() {
+            document.getElementById('uploadModal').classList.remove('hidden');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.add('hidden');
+            document.getElementById('newVideoTitle').value = '';
+            document.getElementById('newVideoChannel').value = '';
+            document.getElementById('newVideoUrl').value = '';
+            document.getElementById('newVideoDesc').value = '';
+            selectedLocalFileUrl = null;
+            document.getElementById('selectedFileName').textContent = 'MP4, WebM yoki OGG faylni tanlang';
+        }
+
+        function switchUploadSource(type) {
+            uploadSourceType = type;
+            const urlBtn = document.getElementById('tabUrlBtn');
+            const fileBtn = document.getElementById('tabFileBtn');
+            const urlInput = document.getElementById('urlSourceInput');
+            const fileInput = document.getElementById('fileSourceInput');
+
+            if (type === 'url') {
+                urlBtn.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-yt-red text-white transition-colors';
+                fileBtn.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-yt-card text-gray-700 dark:text-gray-300 transition-colors';
+                urlInput.classList.remove('hidden');
+                fileInput.classList.add('hidden');
+            } else {
+                fileBtn.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-yt-red text-white transition-colors';
+                urlBtn.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-yt-card text-gray-700 dark:text-gray-300 transition-colors';
+                fileInput.classList.remove('hidden');
+                urlInput.classList.add('hidden');
+            }
+        }
+
+        function handleFileSelect(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                selectedLocalFileUrl = URL.createObjectURL(file);
+                document.getElementById('selectedFileName').textContent = `Tanlandi: ${file.name}`;
+            }
+        }
+
+        function handleAddVideo(e) {
+            e.preventDefault();
+            const title = document.getElementById('newVideoTitle').value.trim();
+            const channel = document.getElementById('newVideoChannel').value.trim();
+            const category = document.getElementById('newVideoCategory').value;
+            const desc = document.getElementById('newVideoDesc').value.trim() || `${channel} kanalidan yangi video!`;
+            
+            let finalUrl = '';
+            if (uploadSourceType === 'url') {
+                finalUrl = document.getElementById('newVideoUrl').value.trim();
+            } else if (selectedLocalFileUrl) {
+                finalUrl = selectedLocalFileUrl;
+            }
+
+            const catConfig = {
+                'Texnologiya': { colors: ['#2563eb', '#06b6d4'], emoji: '🚀' },
+                'Musiqa': { colors: ['#db2777', '#8b5cf6'], emoji: '🎵' },
+                "O'yinlar": { colors: ['#ea580c', '#dc2626'], emoji: '🎮' },
+                'Tabiat': { colors: ['#059669', '#10b981'], emoji: '🌿' },
+                'Komediya': { colors: ['#d97706', '#f59e0b'], emoji: '🎭' }
+            };
+
+            const style = catConfig[category] || { colors: ['#ff0000', '#9333ea'], emoji: '🎬' };
+
+            const newVideo = {
+                id: 'v_' + Date.now(),
+                title,
+                channel,
+                channelColor: style.colors[0],
+                subscribers: '12 ming obunachi',
+                views: '1 marta ko‘rildi',
+                viewsNum: 1,
+                uploadedAt: 'Hozirgina',
+                duration: finalUrl ? '05:24' : '00:45',
+                category,
+                trending: false,
+                likes: 1,
+                liked: true,
+                disliked: false,
+                subscribed: true,
+                videoUrl: finalUrl,
+                thumbColors: style.colors,
+                thumbEmoji: style.emoji,
+                description: desc,
+                comments: []
+            };
+
+            videos.unshift(newVideo);
+            closeUploadModal();
+            renderSidebarSubscriptions();
+            openWatchView(newVideo.id);
+            showToast('Yangi video muvaffaqiyatli qo‘shildi!');
+        }
+
+        // --- 13. UI UTILITIES (THEME, SIDEBAR, TOAST, FORMATTERS) ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('desktopSidebar');
+            const main = document.getElementById('mainContent');
+            const labels = document.querySelectorAll('.nav-label');
+            const extras = document.querySelectorAll('.sidebar-extra');
+
+            isSidebarCollapsed = !isSidebarCollapsed;
+
+            if (isSidebarCollapsed) {
+                sidebar.classList.remove('w-60');
+                sidebar.classList.add('w-20');
+                main.classList.remove('md:ml-60');
+                main.classList.add('md:ml-20');
+                labels.forEach(el => el.classList.add('hidden'));
+                extras.forEach(el => el.classList.add('hidden'));
+            } else {
+                sidebar.classList.remove('w-20');
+                sidebar.classList.add('w-60');
+                main.classList.remove('md:ml-20');
+                main.classList.add('md:ml-60');
+                labels.forEach(el => el.classList.remove('hidden'));
+                extras.forEach(el => el.classList.remove('hidden'));
+            }
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2800);
+        }
+
+        function formatCompactNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1).replace('.0', '') + ' mln';
+            if (num >= 1000) return (num / 1000).toFixed(1).replace('.0', '') + ' ming';
+            return num.toString();
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>transition-opacity flex items-center justify-center">
+                            <!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copy of youtube</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        yt: {
+                            black: '#0f0f0f',
+                            dark: '#181818',
+                            card: '#222222',
+                            hover: '#272727',
+                            red: '#ff0000',
+                            redHover: '#cc0000',
+                            text: '#f1f1f1',
+                            muted: '#aaaaaa',
+                            lightBg: '#ffffff',
+                            lightCard: '#f2f2f2',
+                            lightHover: '#e5e5e5'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(150, 150, 150, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(150, 150, 150, 0.5);
+        }
+        /* Hide scrollbar for category pills */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Custom Range Input for Video Seeker */
+        input[type="range"].yt-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"].yt-slider::-webkit-slider-runnable-track {
+            height: 4px;
+            border-radius: 2px;
+        }
+        input[type="range"].yt-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 13px;
+            width: 13px;
+            border-radius: 50%;
+            background: #ff0000;
+            margin-top: -4.5px;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"].yt-slider:hover::-webkit-slider-thumb {
+            transform: scale(1.25);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-yt-lightBg text-gray-900 dark:bg-yt-black dark:text-yt-text font-sans antialiased selection:bg-yt-red selection:text-white transition-colors duration-200">
+
+    <!-- ================= HEADER / NAVBAR ================= -->
+    <header class="fixed top-0 left-0 right-0 h-16 bg-white/95 dark:bg-yt-black/95 backdrop-blur-md border-b border-gray-200 dark:border-white/10 z-40 px-3 sm:px-5 flex items-center justify-between gap-2">
+        
+        <!-- Left: Menu Toggle & Logo -->
+        <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+            <button id="sidebarToggleBtn" onclick="toggleSidebar()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-yt-hover transition-colors hidden md:flex items-center justify-center" title="Menyu">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+            
+            <a href="#" onclick="goHome(event)" class="flex items-center gap-2 group focus:outline-none">
+                <div class="w-9 h-6 bg-yt-red rounded-lg flex items-center justify-center shadow-sm group-hover:bg-yt-redHover transition-colors">
+                    <svg class="w-4 h-4 text-white fill-current ml-0.5" viewBox="0 0 24 24">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                </div>
+                <span class="font-extrabold text-lg sm:text-xl tracking-tight">Copy of youtube</span>
+            </a>
+        </div>
+
+        <!-- Center: Search Bar -->
+        <div class="flex-1 max-w-2xl mx-2 sm:mx-6">
+            <form onsubmit="handleSearch(event)" class="flex items-center w-full">
+                <div class="relative flex-1 flex items-center">
+                    <input 
+                        type="text" 
+                        id="searchInput"
+                        oninput="liveSearch(this.value)"
+                        placeholder="Qidirish..." 
+                        class="w-full h-10 pl-4 pr-9 rounded-l-full bg-gray-100 dark:bg-[#121212] border border-gray-300 dark:border-white/15 focus:border-blue-500 dark:focus:border-blue-500 focus:outline-none text-sm transition-colors"
+                    >
+                    <button 
+                        type="button" 
+                        id="clearSearchBtn"
+                        onclick="clearSearch()"
+                        class="hidden absolute right-2.5 p-1 rounded-full hover:bg-gray-200 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400"
+                        title="Tozalash"
+                    >
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <button 
+                    type="submit" 
+                    class="h-10 px-4 sm:px-5 rounded-r-full bg-gray-200 dark:bg-yt-card border border-l-0 border-gray-300 dark:border-white/15 hover:bg-gray-300 dark:hover:bg-yt-hover flex items-center justify-center transition-colors"
+                    title="Qidirish"
+                >
+                    <i data-lucide="search" class="w-5 h-5 text-gray-700 dark:text-gray-300"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Right: Upload Button & Theme Toggle -->
+        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <button 
+                onclick="openUploadModal()" 
+                class="flex items-center gap-1.5 h-9 sm:h-10 px-3 sm:px-4 rounded-full bg-gray-100 dark:bg-yt-card hover:bg-gray-200 dark:hover:bg-yt-hover font-medium text-sm transition-colors border border-gray-200 dark:border-white/10"
+                title="Yangi video qo'shish"
+            >
+                <i data-lucide="video" class="w-4 h-4 text-yt-red"></i>
+                <span class="hidden sm:inline">Video qo'shish</span>
+                <span class="sm:hidden font-bold">+</span>
+            </button>
+
+            <button 
+                id="themeToggleBtn" 
+                onclick="toggleTheme()" 
+                class="p-2.5 rounded-full hover:bg-gray-100 dark:hover:bg-yt-hover transition-colors"
+                title="Mavzuni o'zgartirish (Yorug' / Qorong'i)"
+            >
+                <i data-lucide="sun" id="sunIcon" class="w-5 h-5 hidden dark:block text-yellow-400"></i>
+                <i data-lucide="moon" id="moonIcon" class="w-5 h-5 block dark:hidden text-gray-700"></i>
+            </button>
+
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-tr from-yt-red to-orange-500 text-white font-bold text-sm flex items-center justify-center shadow-sm select-none" title="Sizning hisobingiz">
+                U
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN LAYOUT ================= -->
+    <div class="pt-16 flex min-h-screen pb-16 md:pb-0">
+        
+        <!-- Desktop Sidebar -->
+        <aside id="desktopSidebar" class="hidden md:flex flex-col w-60 shrink-0 fixed top-16 bottom-0 left-0 bg-white dark:bg-yt-black border-r border-gray-200 dark:border-white/10 px-3 py-4 overflow-y-auto transition-all duration-200 z-30">
+            <nav class="space-y-1">
+                <button onclick="setNav('home')" data-nav="home" class="nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors bg-gray-100 dark:bg-yt-hover font-semibold">
+                    <i data-lucide="home" class="w-5 h-5 shrink-0"></i>
+                    <span class="nav-label truncate">Bosh sahifa</span>
+                </button>
+                <button onclick="setNav('trending')" data-nav="trending" class="nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-gray-100 dark:hover:bg-yt-hover">
+                    <i data-lucide="flame" class="w-5 h-5 shrink-0"></i>
+                    <span class="nav-label truncate">Trenddagilar</span>
+                </button>
+                <button onclick="setNav('subscriptions')" data-nav="subscriptions" class="nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-gray-100 dark:hover:bg-yt-hover">
+                    <i data-lucide="tv-2" class="w-5 h-5 shrink-0"></i>
+                    <span class="nav-label truncate">Obunalar</span>
+                </button>
+                <button onclick="setNav('liked')" data-nav="liked" class="nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-gray-100 dark:hover:bg-yt-hover">
+                    <i data-lucide="thumbs-up" class="w-5 h-5 shrink-0"></i>
+                    <span class="nav-label truncate">Yoqtirganlar</span>
+                </button>
+            </nav>
+
+            <div class="my-4 border-t border-gray-200 dark:border-white/10 sidebar-extra"></div>
+
+            <!-- Subscriptions List in Sidebar -->
+            <div class="sidebar-extra px-3">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-yt-muted mb-3">Obuna bo'lingan kanallar</h3>
+                <div id="sidebarSubsList" class="space-y-2">
+                    <!-- Dynamic subscriptions -->
+                </div>
+            </div>
+
+            <div class="mt-auto pt-6 px-3 text-xs text-gray-400 dark:text-gray-500 sidebar-extra">
+                <p>© 2026 Copy of youtube</p>
+                <p class="mt-1">O'zbek tilidagi video platforma</p>
+            </div>
+        </aside>
+
+        <!-- Mobile Bottom Navigation -->
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 h-14 bg-white/95 dark:bg-yt-black/95 backdrop-blur-md border-t border-gray-200 dark:border-white/10 z-40 flex items-center justify-around px-1">
+            <button onclick="setNav('home')" data-nav="home" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-1 px-3 rounded-lg text-yt-red font-semibold">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px]">Bosh sahifa</span>
+            </button>
+            <button onclick="setNav('trending')" data-nav="trending" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-1 px-3 rounded-lg text-gray-600 dark:text-gray-400">
+                <i data-lucide="flame" class="w-5 h-5"></i>
+                <span class="text-[10px]">Trenddagilar</span>
+            </button>
+            <button onclick="setNav('subscriptions')" data-nav="subscriptions" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-1 px-3 rounded-lg text-gray-600 dark:text-gray-400">
+                <i data-lucide="tv-2" class="w-5 h-5"></i>
+                <span class="text-[10px]">Obunalar</span>
+            </button>
+            <button onclick="setNav('liked')" data-nav="liked" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-1 px-3 rounded-lg text-gray-600 dark:text-gray-400">
+                <i data-lucide="thumbs-up" class="w-5 h-5"></i>
+                <span class="text-[10px]">Yoqtirganlar</span>
+            </button>
+        </nav>
+
+        <!-- ================= CONTENT AREA ================= -->
+        <main id="mainContent" class="flex-1 md:ml-60 transition-all duration-200 w-full overflow-x-hidden">
+            
+            <!-- VIEW 1: HOME / GRID VIEW -->
+            <div id="gridView" class="p-4 sm:p-6 max-w-[1800px] mx-auto">
+                
+                <!-- Horizontal Category Pills -->
+                <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-4 mb-2 sticky top-16 bg-white/95 dark:bg-yt-black/95 backdrop-blur-sm z-20 pt-1">
+                    <button onclick="setCategory('Barchasi')" data-cat="Barchasi" class="cat-pill px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors bg-gray-900 text-white dark:bg-white dark:text-black">
+                        Barchasi
+                    </button>
+                    <button onclick="setCategory('Musiqa')" data-cat="Musiqa" class="cat-pill px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-yt-card dark:text-yt-text dark:hover:bg-yt-hover">
+                        Musiqa
+                    </button>
+                    <button onclick="setCategory('O\'yinlar')" data-cat="O'yinlar" class="cat-pill px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-yt-card dark:text-yt-text dark:hover:bg-yt-hover">
+                        O'yinlar
+                    </button>
+                    <button onclick="setCategory('Texnologiya')" data-cat="Texnologiya" class="cat-pill px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-yt-card dark:text-yt-text dark:hover:bg-yt-hover">
+                        Texnologiya
+                    </button>
+                    <button onclick="setCategory('Tabiat')" data-cat="Tabiat" class="cat-pill px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-yt-card dark:text-yt-text dark:hover:bg-yt-hover">
+                        Tabiat
+                    </button>
+                    <button onclick="setCategory('Komediya')" data-cat="Komediya" class="cat-pill px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-yt-card dark:text-yt-text dark:hover:bg-yt-hover">
+                        Komediya
+                    </button>
+                </div>
+
+                <!-- Section Header (shows when filtered) -->
+                <div id="sectionHeader" class="hidden mb-5 flex items-center justify-between">
+                    <h2 id="sectionTitle" class="text-xl font-bold"></h2>
+                    <button onclick="resetFilters()" class="text-sm text-blue-500 hover:underline font-medium">Barchasini ko'rsatish</button>
+                </div>
+
+                <!-- Video Cards Grid -->
+                <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-7">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden flex-col items-center justify-center py-20 text-center">
+                    <div class="w-16 h-16 rounded-full bg-gray-100 dark:bg-yt-card flex items-center justify-center mb-4">
+                        <i data-lucide="video-off" class="w-8 h-8 text-gray-400"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-1">Hech qanday video topilmadi</h3>
+                    <p class="text-sm text-gray-500 dark:text-yt-muted max-w-md mb-4">Qidiruv so'rovini o'zgartirib ko'ring yoki boshqa kategoriyani tanlang.</p>
+                    <button onclick="resetFilters()" class="px-5 py-2 rounded-full bg-yt-red hover:bg-yt-redHover text-white text-sm font-medium transition-colors">
+                        Bosh sahifaga qaytish
+                    </button>
+                </div>
+            </div>
+
+            <!-- VIEW 2: VIDEO WATCH PAGE -->
+            <div id="watchView" class="hidden p-4 sm:p-6 max-w-[1700px] mx-auto animate-fade-in">
+                
+                <!-- Back Button -->
+                <div class="mb-4">
+                    <button onclick="closeWatchView()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gray-100 dark:bg-yt-card hover:bg-gray-200 dark:hover:bg-yt-hover text-sm font-medium transition-colors">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Bosh sahifa</span>
+                    </button>
+                </div>
+
+                <div class="flex flex-col lg:flex-row gap-6">
+                    
+                    <!-- Left Column: Player, Info, Description, Comments -->
+                    <div class="flex-1 min-w-0">
+                        
+                        <!-- Video Player Container -->
+                        <div id="playerWrapper" class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden shadow-xl group select-none">
+                            
+                            <!-- Standard HTML5 Video Element -->
+                            <video id="mainVideoPlayer" class="w-full h-full object-contain bg-black" playsinline crossorigin="anonymous"></video>
+                            
+                            <!-- Procedural Canvas Fallback Player (guarantees 100% reliable playback even offline or if external MP4 fails) -->
+                            <canvas id="fallbackCanvasPlayer" class="hidden w-full h-full object-cover"></canvas>
+
+                            <!-- YouTube/Iframe Embed Container (if user adds a YouTube link) -->
+                            <iframe id="iframePlayer" class="hidden w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
+                            <!-- Big Center Play/Pause Overlay Indicator -->
+                            <div id="centerPlayIndicator" onclick="togglePlayPause()" class="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                                <div class="w-16 h-16 rounded-full bg-black/65 backdrop-blur-sm text-white flex items-center justify-center transform transition-transform hover:scale-110">
+                                    <i data-lucide="play" id="centerPlayIcon" class="w-8 h-8 fill-current ml-1"></i>
+                                </div>
+                            </div>
+
+                            <!-- Custom Video Controls Bar -->
+                            <div id="customControls" class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent pt-8 pb-3 px-4 transition-opacity duration-200">
+                                <!-- Seeker Bar -->
+                                <div class="mb-2 flex items-center">
+                                    <input type="range" id="seekSlider" min="0" max="100" value="0" step="0.1" class="yt-slider w-full bg-white/30 rounded-lg">
+                                </div>
+
+                                <div class="flex items-center justify-between text-white text-xs sm:text-sm">
+                                    <div class="flex items-center gap-3 sm:gap-4">
+                                        <!-- Play/Pause -->
+                                        <button onclick="togglePlayPause()" class="hover:text-yt-red transition-colors focus:outline-none" title="Ijro / Pauza">
+                                            <i data-lucide="play" id="ctrlPlayIcon" class="w-5 h-5 fill-current"></i>
+                                        </button>
+                                        <!-- Next Video -->
+                                        <button onclick="playNextRecommended()" class="hover:text-yt-red transition-colors focus:outline-none" title="Keyingi video">
+                                            <i data-lucide="skip-forward" class="w-5 h-5"></i>
+                                        </button>
+                                        <!-- Volume -->
+                                        <div class="flex items-center gap-1.5 group/vol">
+                                            <button onclick="toggleMute()" class="hover:text-yt-red transition-colors focus:outline-none" title="Ovoz">
+                                                <i data-lucide="volume-2" id="ctrlVolIcon" class="w-5 h-5"></i>
+                                            </button>
+                                            <input type="range" id="volSlider" min="0" max="1" step="0.05" value="1" oninput="changeVolume(this.value)" class="yt-slider w-14 sm:w-20 bg-white/30 rounded-lg hidden sm:block">
+                                        </div>
+                                        <!-- Time Display -->
+                                        <div class="font-mono text-xs text-gray-200">
+                                            <span id="currentTimeText">0:00</span> / <span id="durationText">0:00</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-3">
+                                        <!-- Playback Speed -->
+                                        <button onclick="cyclePlaybackSpeed()" id="speedBtn" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-xs font-semibold transition-colors" title="Ijro tezligi">
+                                            1x
+                                        </button>
+                                        <!-- Fullscreen -->
+                                        <button onclick="toggleFullscreen()" class="hover:text-yt-red transition-colors focus:outline-none" title="To'liq ekran">
+                                            <i data-lucide="maximize" class="w-5 h-5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Video Title -->
+                        <h1 id="watchTitle" class="text-lg sm:text-xl font-bold mt-4 leading-snug"></h1>
+
+                        <!-- Channel & Engagement Bar -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-3 pb-3 border-b border-gray-200 dark:border-white/10">
+                            
+                            <!-- Channel Info + Subscribe -->
+                            <div class="flex items-center justify-between sm:justify-start gap-3 sm:gap-4">
+                                <div class="flex items-center gap-3">
+                                    <div id="watchChannelAvatar" class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-base shrink-0 shadow-sm"></div>
+                                    <div>
+                                        <h3 id="watchChannelName" class="font-semibold text-sm sm:text-base flex items-center gap-1"></h3>
+                                        <p id="watchSubCount" class="text-xs text-gray-500 dark:text-yt-muted"></p>
+                                    </div>
+                                </div>
+
+                                <button 
+                                    id="subscribeBtn" 
+                                    onclick="toggleSubscribe()" 
+                                    class="px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 bg-gray-900 text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200"
+                                >
+                                    Obuna bo'lish
+                                </button>
+                            </div>
+
+                            <!-- Action Buttons: Like, Dislike, Share -->
+                            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                                <div class="flex items-center rounded-full bg-gray-100 dark:bg-yt-card border border-gray-200 dark:border-white/10 overflow-hidden">
+                                    <button 
+                                        id="likeBtn" 
+                                        onclick="toggleLike()" 
+                                        class="flex items-center gap-2 px-4 py-2 hover:bg-gray-200 dark:hover:bg-yt-hover text-sm font-medium transition-colors"
+                                    >
+                                        <i data-lucide="thumbs-up" id="likeIcon" class="w-4 h-4"></i>
+                                        <span id="likeCountText">0</span>
+                                    </button>
+                                    <div class="w-[1px] h-5 bg-gray-300 dark:bg-white/15"></div>
+                                    <button 
+                                        id="dislikeBtn" 
+                                        onclick="toggleDislike()" 
+                                        class="px-3.5 py-2 hover:bg-gray-200 dark:hover:bg-yt-hover text-sm font-medium transition-colors"
+                                        title="Yoqmadi"
+                                    >
+                                        <i data-lucide="thumbs-down" id="dislikeIcon" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+
+                                <button 
+                                    onclick="shareVideo()" 
+                                    class="flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 dark:bg-yt-card hover:bg-gray-200 dark:hover:bg-yt-hover border border-gray-200 dark:border-white/10 text-sm font-medium transition-colors shrink-0"
+                                >
+                                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                                    <span>Ulashish</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Expandable Description Box -->
+                        <div onclick="toggleDescription()" class="mt-4 p-3.5 rounded-xl bg-gray-100 dark:bg-yt-card hover:bg-gray-200/80 dark:hover:bg-yt-hover/90 cursor-pointer transition-colors">
+                            <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold mb-1.5">
+                                <span id="watchViews"></span>
+                                <span>•</span>
+                                <span id="watchDate"></span>
+                                <span id="watchCategoryTag" class="px-2 py-0.5 rounded-md bg-gray-200 dark:bg-white/10 text-xs font-medium"></span>
+                            </div>
+                            <p id="watchDescription" class="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-line line-clamp-2"></p>
+                            <button id="descToggleText" class="text-xs font-bold mt-2 text-gray-900 dark:text-white">Ko'proq ko'rsatish</button>
+                        </div>
+
+                        <!-- Comments Section ("Izohlar") -->
+                        <div class="mt-6">
+                            <div class="flex items-center gap-3 mb-5">
+                                <h3 class="text-lg font-bold"><span id="commentCount">0</span> ta izoh</h3>
+                            </div>
+
+                            <!-- Add Comment Form -->
+                            <form onsubmit="addComment(event)" class="flex items-start gap-3 mb-6">
+                                <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-yt-red to-orange-500 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                                    U
+                                </div>
+                                <div class="flex-1">
+                                    <input 
+                                        type="text" 
+                                        id="commentInput" 
+                                        onfocus="showCommentActions(true)"
+                                        placeholder="Izoh qoldiring..." 
+                                        class="w-full bg-transparent border-b border-gray-300 dark:border-white/20 focus:border-gray-900 dark:focus:border-white py-1.5 text-sm focus:outline-none transition-colors"
+                                    >
+                                    <div id="commentActions" class="hidden justify-end gap-2 mt-2.5">
+                                        <button type="button" onclick="cancelComment()" class="px-4 py-1.5 rounded-full text-sm font-medium hover:bg-gray-100 dark:hover:bg-yt-hover transition-colors">
+                                            Bekor qilish
+                                        </button>
+                                        <button type="submit" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors">
+                                            Izoh qoldirish
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <!-- Comments List -->
+                            <div id="commentsList" class="space-y-4">
+                                <!-- Dynamic comments -->
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Right Column: Up Next Recommendations -->
+                    <div class="w-full lg:w-[380px] xl:w-[410px] shrink-0">
+                        <h3 class="font-bold text-base mb-3 flex items-center justify-between">
+                            <span>Keyingi videolar</span>
+                            <span class="text-xs font-normal text-gray-500 dark:text-yt-muted">Tavsiya etilgan</span>
+                        </h3>
+                        <div id="recommendedList" class="space-y-3">
+                            <!-- Dynamic recommended video cards -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ================= ADD / UPLOAD VIDEO MODAL ================= -->
+    <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-yt-dark border border-gray-200 dark:border-white/15 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden animate-fade-in">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-white/10">
+                <h2 class="text-lg font-bold flex items-center gap-2">
+                    <i data-lucide="upload-cloud" class="w-5 h-5 text-yt-red"></i>
+                    <span>Yangi video qo'shish</span>
+                </h2>
+                <button onclick="closeUploadModal()" class="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-yt-hover transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAddVideo(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-yt-muted mb-1.5">Video sarlavhasi *</label>
+                    <input type="text" id="newVideoTitle" required placeholder="Masalan: Toshkent bo'ylab tungi sayohat 4K" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-yt-card border border-gray-300 dark:border-white/10 focus:border-yt-red focus:outline-none text-sm">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-yt-muted mb-1.5">Kanal nomi *</label>
+                        <input type="text" id="newVideoChannel" required placeholder="Masalan: UzVlog TV" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-yt-card border border-gray-300 dark:border-white/10 focus:border-yt-red focus:outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-yt-muted mb-1.5">Kategoriya</label>
+                        <select id="newVideoCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-yt-card border border-gray-300 dark:border-white/10 focus:border-yt-red focus:outline-none text-sm">
+                            <option value="Texnologiya">Texnologiya</option>
+                            <option value="Musiqa">Musiqa</option>
+                            <option value="O'yinlar">O'yinlar</option>
+                            <option value="Tabiat">Tabiat</option>
+                            <option value="Komediya">Komediya</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Source Selector Tabs -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-yt-muted mb-1.5">Video manbasi</label>
+                    <div class="flex gap-2 mb-3">
+                        <button type="button" id="tabUrlBtn" onclick="switchUploadSource('url')" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-yt-red text-white transition-colors">
+                            Havola (URL / YouTube)
+                        </button>
+                        <button type="button" id="tabFileBtn" onclick="switchUploadSource('file')" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-yt-card text-gray-700 dark:text-gray-300 transition-colors">
+                            Qurilmadan yuklash
+                        </button>
+                    </div>
+
+                    <div id="urlSourceInput">
+                        <input type="url" id="newVideoUrl" placeholder="MP4 havola yoki YouTube link (bo'sh qolsa maxsus video yaratiladi)" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-yt-card border border-gray-300 dark:border-white/10 focus:border-yt-red focus:outline-none text-sm">
+                    </div>
+
+                    <div id="fileSourceInput" class="hidden">
+                        <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-300 dark:border-white/20 rounded-xl cursor-pointer hover:bg-gray-50 dark:hover:bg-yt-card/60 transition-colors">
+                            <div class="flex flex-col items-center justify-center pt-2 pb-3">
+                                <i data-lucide="film" class="w-6 h-6 text-gray-400 mb-1"></i>
+                                <p id="selectedFileName" class="text-xs text-gray-500 dark:text-gray-400">MP4, WebM yoki OGG faylni tanlang</p>
+                            </div>
+                            <input type="file" id="newVideoFile" accept="video/*" class="hidden" onchange="handleFileSelect(this)">
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-yt-muted mb-1.5">Tavsif (ixtiyoriy)</label>
+                    <textarea id="newVideoDesc" rows="2" placeholder="Video haqida qisqacha ma'lumot..." class="w-full px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-yt-card border border-gray-300 dark:border-white/10 focus:border-yt-red focus:outline-none text-sm"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeUploadModal()" class="px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 dark:hover:bg-yt-hover transition-colors">
+                        Bekor qilish
+                    </button>
+                    <button type="submit" class="px-6 py-2 rounded-full bg-yt-red hover:bg-yt-redHover text-white text-sm font-semibold shadow-md transition-colors">
+                        Nashr qilish
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= TOAST NOTIFICATION ================= -->
+    <div id="toastNotification" class="fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-2">
+        <div class="bg-gray-900 dark:bg-white text-white dark:text-black px-5 py-2.5 rounded-full shadow-xl text-sm font-medium flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-green-500"></i>
+            <span id="toastMessage">Xabar</span>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // --- 1. INITIAL VIDEO DATA (Uzbek UI + Reliable Public MP4s + Procedural Canvas Fallback) ---
+        const initialVideos = [
+            {
+                id: 'v1',
+                title: 'Katta Quyon Sarguzashtlari (Big Buck Bunny) — To‘liq HD Multfilm',
+                channel: 'Animatsiya Studiyasi',
+                channelColor: '#e11d48',
+                subscribers: '480 ming obunachi',
+                views: '1,4 mln marta ko‘rildi',
+                viewsNum: 1400000,
+                uploadedAt: '3 kun oldin',
+                duration: '09:56',
+                category: 'Komediya',
+                trending: true,
+                likes: 42500,
+                liked: false,
+                disliked: false,
+                subscribed: true,
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+                thumbColors: ['#f43f5e', '#fb923c'],
+                thumbEmoji: '🐰',
+                description: 'O‘rmonning eng mehribon va ulkan quyoni hamda uchta sho‘x kemiruvchilar o‘rtasidagi kulgili sarguzashtlar! Blender Foundation tomonidan yaratilgan mashhur ochiq manbali 3D animatsion film.',
+                comments: [
+                    { user: 'Sardorbek', text: 'Bolaligimdan beri eng yaxshi ko‘rgan multfilmim! Sifati juda zo‘r ekan.', time: '2 soat oldin', color: '#2563eb' },
+                    { user: 'Madina_99', text: 'O‘zbek tilidagi platformada ko‘rish juda yoqimli 👍', time: '1 kun oldin', color: '#9333ea' }
+                ]
+            },
+            {
+                id: 'v2',
+                title: 'Kelajak Texnologiyalari va Sun’iy Intellekt 2026: Nimalar O‘zgardi?',
+                channel: 'Texno Olami UZ',
+                channelColor: '#2563eb',
+                subscribers: '215 ming obunachi',
+                views: '340 ming marta ko‘rildi',
+                viewsNum: 340000,
+                uploadedAt: '1 kun oldin',
+                duration: '14:20',
+                category: 'Texnologiya',
+                trending: true,
+                likes: 18900,
+                liked: false,
+                disliked: false,
+                subscribed: true,
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
+                thumbColors: ['#1d4ed8', '#06b6d4'],
+                thumbEmoji: '🤖',
+                description: 'Zamonaviy robototexnika, kvant kompyuterlari va sun’iy intellektning kundalik hayotimizga ta’siri haqida batafsil tahliliy ko‘rsatuv. Kanalimizga obuna bo‘lishni unutmang!',
+                comments: [
+                    { user: 'Doston Dev', text: 'Juda foydali ma’lumotlar! Davomini kutib qolamiz.', time: '5 soat oldin', color: '#059669' }
+                ]
+            },
+            {
+                id: 'v3',
+                title: 'Tinchlantiruvchi Tabiat Manzaralari va Yomg‘ir Sadosi — O‘qish va Dam Olish Uchun',
+                channel: 'Tabiat Mo‘jizalari',
+                channelColor: '#059669',
+                subscribers: '890 ming obunachi',
+                views: '2,8 mln marta ko‘rildi',
+                viewsNum: 2800000,
+                uploadedAt: '2 hafta oldin',
+                duration: '12:14',
+                category: 'Tabiat',
+                trending: false,
+                likes: 94000,
+                liked: true,
+                disliked: false,
+                subscribed: false,
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+                thumbColors: ['#047857', '#34d399'],
+                thumbEmoji: '🏔️',
+                description: 'Tog‘ cho‘qqilari, yam-yashil o‘rmonlar va tiniq sharsharalar manzarasi. Ishlash, dars tayyorlash yoki shunchaki hordiq chiqarish uchun ideal muhit.',
+                comments: [
+                    { user: 'Nilufar', text: 'Har kuni dars qilayotganda shuni qo‘yib qo‘yaman, asablarni tinchlantiradi.', time: '3 kun oldin', color: '#d97706' }
+                ]
+            },
+            {
+                id: 'v4',
+                title: 'Sintel — Ajdarho Izidan (Fantastik Sarguzasht Film)',
+                channel: 'Kino Teatr UZ',
+                channelColor: '#7c3aed',
+                subscribers: '610 ming obunachi',
+                views: '950 ming marta ko‘rildi',
+                viewsNum: 950000,
+                uploadedAt: '5 kun oldin',
+                duration: '14:48',
+                category: 'O\'yinlar',
+                trending: true,
+                likes: 51200,
+                liked: false,
+                disliked: false,
+                subscribed: false,
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
+                thumbColors: ['#6d28d9', '#ec4899'],
+                thumbEmoji: '🐉',
+                description: 'Yosh jangchi qiz Sintel o‘zining kichik do‘sti — ajdarho bolasini qutqarish uchun xavfli va uzoq safarga otlanadi. Ajoyib grafika va ta’sirli syujet.',
+                comments: [
+                    { user: 'Jasurbek', text: 'Oxiri juda ta’sirli tugaydi, ko‘zga yosh keladi.', time: '4 kun oldin', color: '#dc2626' }
+                ]
+            },
+            {
+                id: 'v5',
+                title: 'Lo-Fi Beats & O‘zbek Milliy Ohanglari — Kechki Chilling Mix',
+                channel: 'Musiqa To‘lqini',
+                channelColor: '#db2777',
+                subscribers: '330 ming obunachi',
+                views: '620 ming marta ko‘rildi',
+                viewsNum: 620000,
+                uploadedAt: '1 hafta oldin',
+                duration: '10:53',
+                category: 'Musiqa',
+                trending: false,
+                likes: 28400,
+                liked: false,
+                disliked: false,
+                subscribed: true,
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+                thumbColors: ['#be185d', '#6366f1'],
+                thumbEmoji: '🎧',
+                description: 'Zamonaviy lo-fi ritmlari va mayin elektron musiqalar to‘plami. Kechki sayr va kod yozish uchun ajoyib hamroh.',
+                comments: []
+            },
+            {
+                id: 'v6',
+                title: 'Eng Qiziqarli Avtopoyga va Tezlik Sinovi — Yangi Sportkarlar',
+                channel: 'Avto Drayv UZ',
+                channelColor: '#ea580c',
+                subscribers: '540 ming obunachi',
+                views: '780 ming marta ko‘rildi',
+                viewsNum: 780000,
+                uploadedAt: '4 kun oldin',
+                duration: '08:30',
+                category: 'O\'yinlar',
+                trending: true,
+                likes: 31000,
+                liked: false,
+                disliked: false,
+                subscribed: false,
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+                thumbColors: ['#c2410c', '#eab308'],
+                thumbEmoji: '🏎️',
+                description: 'Eng so‘nggi rusumdagi sport avtomobillarining trek sinovlari va tezlik ko‘rsatkichlari. Qaysi biri g‘olib bo‘ladi?',
+                comments: [
+                    { user: 'Azizbek', text: 'Motor ovozi shunchaki dahshat! 🔥', time: '12 soat oldin', color: '#0284c7' }
+                ]
+            },
+            {
+                id: 'v7',
+                title: 'Dasturlashni Noldan O‘rganish: JavaScript va Web Dizayn Asoslari',
+                channel: 'IT Akademiya',
+                channelColor: '#0284c7',
+                subscribers: '195 ming obunachi',
+                views: '120 ming marta ko‘rildi',
+                viewsNum: 120000,
+                uploadedAt: '2 kun oldin',
+                duration: '15:10',
+                category: 'Texnologiya',
+                trending: false,
+                likes: 9800,
+                liked: false,
+                disliked: false,
+                subscribed: false,
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
+                thumbColors: ['#0369a1', '#14b8a6'],
+                thumbEmoji: '💻',
+                description: 'Zamonaviy veb-saytlar yaratish sirlari. HTML, CSS va JavaScript yordamida o‘z loyihangizni bugunoq boshlang!',
+                comments: [
+                    { user: 'Shohrux', text: 'Rahmat ustoz, juda tushunarli tushuntiribsiz.', time: '1 kun oldin', color: '#4f46e5' }
+                ]
+            },
+            {
+                id: 'v8',
+                title: 'Kulgili Kadrlar va Quvnoq Lahzalar To‘plami #14',
+                channel: 'Quvnoq TV',
+                channelColor: '#d97706',
+                subscribers: '720 ming obunachi',
+                views: '1,9 mln marta ko‘rildi',
+                viewsNum: 1900000,
+                uploadedAt: '6 kun oldin',
+                duration: '07:45',
+                category: 'Komediya',
+                trending: true,
+                likes: 67300,
+                liked: false,
+                disliked: false,
+                subscribed: false,
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4',
+                thumbColors: ['#b45309', '#f59e0b'],
+                thumbEmoji: '😂',
+                description: 'Kayfiyatingizni ko‘tarish uchun eng sara kulgili vaziyatlar va hayvonlarning antiqa qiliqlari!',
+                comments: []
+            }
+        ];
+
+        // --- 2. APP STATE ---
+        let videos = [...initialVideos];
+        let currentNav = 'home'; // 'home', 'trending', 'subscriptions', 'liked'
+        let currentCategory = 'Barchasi';
+        let searchQuery = '';
+        let currentWatchVideo = null;
+        let isSidebarCollapsed = false;
+        let uploadSourceType = 'url';
+        let selectedLocalFileUrl = null;
+        let descriptionExpanded = false;
+        let playbackSpeeds = [0.5, 1, 1.25, 1.5, 2];
+        let currentSpeedIdx = 1;
+
+        // Procedural Canvas Player State (Fallback if external MP4 is blocked/offline)
+        let usingFallbackCanvas = false;
+        let canvasAnimId = null;
+        let canvasIsPlaying = false;
+        let canvasStartTime = 0;
+        let canvasElapsed = 0;
+        const CANVAS_DURATION = 45; // 45 seconds loopable procedural video
+
+        // --- 3. DOM ELEMENTS ---
+        const videoEl = document.getElementById('mainVideoPlayer');
+        const canvasEl = document.getElementById('fallbackCanvasPlayer');
+        const iframeEl = document.getElementById('iframePlayer');
+        const customControls = document.getElementById('customControls');
+        const centerPlayIndicator = document.getElementById('centerPlayIndicator');
+        const seekSlider = document.getElementById('seekSlider');
+
+        // --- 4. INITIALIZATION ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderSidebarSubscriptions();
+            renderVideoGrid();
+            setupVideoPlayerEvents();
+        });
+
+        // --- 5. NAVIGATION & FILTERING ---
+        function setNav(nav) {
+            currentNav = nav;
+            closeWatchView(false);
+
+            // Update Desktop Nav styles
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                const isActive = btn.dataset.nav === nav;
+                btn.classList.toggle('bg-gray-100', isActive);
+                btn.classList.toggle('dark:bg-yt-hover', isActive);
+                btn.classList.toggle('font-semibold', isActive);
+            });
+
+            // Update Mobile Nav styles
+            document.querySelectorAll('.mobile-nav-item').forEach(btn => {
+                const isActive = btn.dataset.nav === nav;
+                btn.classList.toggle('text-yt-red', isActive);
+                btn.classList.toggle('font-semibold', isActive);
+                btn.classList.toggle('text-gray-600', !isActive);
+                btn.classList.toggle('dark:text-gray-400', !isActive);
+            });
+
+            renderVideoGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.cat-pill').forEach(pill => {
+                const isActive = pill.dataset.cat === category;
+                if (isActive) {
+                    pill.className = 'cat-pill px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors bg-gray-900 text-white dark:bg-white dark:text-black';
+                } else {
+                    pill.className = 'cat-pill px-4 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-yt-card dark:text-yt-text dark:hover:bg-yt-hover';
+                }
+            });
+            renderVideoGrid();
+        }
+
+        function handleSearch(e) {
+            e.preventDefault();
+            const val = document.getElementById('searchInput').value;
+            liveSearch(val);
+            if (!document.getElementById('watchView').classList.contains('hidden')) {
+                closeWatchView();
+            }
+        }
+
+        function liveSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            const clearBtn = document.getElementById('clearSearchBtn');
+            clearBtn.classList.toggle('hidden', searchQuery.length === 0);
+            
+            if (!document.getElementById('watchView').classList.contains('hidden') && searchQuery.length > 0) {
+                closeWatchView();
+            }
+            renderVideoGrid();
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            liveSearch('');
+        }
+
+        function resetFilters() {
+            currentNav = 'home';
+            currentCategory = 'Barchasi';
+            clearSearch();
+            setNav('home');
+            setCategory('Barchasi');
+        }
+
+        function goHome(e) {
+            if (e) e.preventDefault();
+            resetFilters();
+        }
+
+        // --- 6. RENDER VIDEO GRID ---
+        function renderVideoGrid() {
+            const grid = document.getElementById('videoGrid');
+            const emptyState = document.getElementById('emptyState');
+            const sectionHeader = document.getElementById('sectionHeader');
+            const sectionTitle = document.getElementById('sectionTitle');
+
+            let filtered = videos.filter(v => {
+                // Nav filter
+                if (currentNav === 'trending' && !v.trending) return false;
+                if (currentNav === 'subscriptions' && !v.subscribed) return false;
+                if (currentNav === 'liked' && !v.liked) return false;
+
+                // Category filter
+                if (currentCategory !== 'Barchasi' && v.category !== currentCategory) return false;
+
+                // Search filter
+                if (searchQuery) {
+                    const matchTitle = v.title.toLowerCase().includes(searchQuery);
+                    const matchChannel = v.channel.toLowerCase().includes(searchQuery);
+                    const matchCat = v.category.toLowerCase().includes(searchQuery);
+                    if (!matchTitle && !matchChannel && !matchCat) return false;
+                }
+                return true;
+            });
+
+            // Sort trending by views
+            if (currentNav === 'trending') {
+                filtered.sort((a, b) => b.viewsNum - a.viewsNum);
+            }
+
+            // Show section title if not default home view
+            const navTitles = {
+                trending: '🔥 Trenddagi videolar',
+                subscriptions: '📺 Obuna bo‘lingan kanallar',
+                liked: '👍 Yoqtirgan videolaringiz'
+            };
+
+            if (currentNav !== 'home' || searchQuery) {
+                sectionHeader.classList.remove('hidden');
+                sectionTitle.textContent = searchQuery 
+                    ? `"${document.getElementById('searchInput').value}" bo‘yicha natijalar` 
+                    : navTitles[currentNav];
+            } else {
+                sectionHeader.classList.add('hidden');
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            grid.innerHTML = filtered.map(video => `
+                <article onclick="openWatchView('${video.id}')" class="group cursor-pointer flex flex-col animate-fade-in">
+                    <!-- Thumbnail -->
+                    <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-gray-200 dark:bg-yt-card mb-3 shadow-sm">
+                        <div class="w-full h-full flex flex-col items-center justify-center p-4 text-white transition-transform duration-300 group-hover:scale-105"
+                             style="background: linear-gradient(135deg, ${video.thumbColors[0]}, ${video.thumbColors[1]});">
+                            <span class="text-4xl sm:text-5xl mb-2 drop-shadow-md transform group-hover:scale-110 transition-transform">${video.thumbEmoji}</span>
+                            <span class="text-xs font-bold uppercase tracking-wider bg-black/30 backdrop-blur-sm px-2.5 py-0.5 rounded-full">
+                                ${video.category}
+                            </span>
+                        </div>
+                        
+                        <!-- Hover Play Overlay -->
+                        <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100                    <!-- Meta Info -->
+                    <div class="flex gap-3 items-start pr-1">
+                        <div class="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0 mt-0.5 shadow-sm"
+                             style="background-color: ${video.channelColor}">
+                            ${video.channel.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="font-semibold text-[15px] leading-snug line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                                ${escapeHtml(video.title)}
+                            </h3>
+                            <p class="text-xs sm:text-[13px] text-gray-600 dark:text-yt-muted mt-1 flex items-center gap-1 hover:text-gray-900 dark:hover:text-white">
+                                <span class="truncate">${escapeHtml(video.channel)}</span>
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-gray-400 shrink-0"></i>
+                            </p>
+                            <p class="text-xs text-gray-500 dark:text-yt-muted mt-0.5">
+                                ${video.views} • ${video.uploadedAt}
+                            </p>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderSidebarSubscriptions() {
+            const container = document.getElementById('sidebarSubsList');
+            const subbedVideos = videos.filter(v => v.subscribed);
+            
+            // Unique channels
+            const uniqueChannels = [];
+            const seen = new Set();
+            subbedVideos.forEach(v => {
+                if (!seen.has(v.channel)) {
+                    seen.add(v.channel);
+                    uniqueChannels.push(v);
+                }
+            });
+
+            if (uniqueChannels.length === 0) {
+                container.innerHTML = `<p class="text-xs text-gray-400 italic">Hozircha obunalar yo'q</p>`;
+                return;
+            }
+
+            container.innerHTML = uniqueChannels.map(ch => `
+                <button onclick="openWatchView('${ch.id}')" class="w-full flex items-center gap-3 py-1.5 px-2 rounded-lg hover:bg-gray-100 dark:hover:bg-yt-hover transition-colors text-left">
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0" style="background-color: ${ch.channelColor}">
+                        ${ch.channel.charAt(0).toUpperCase()}
+                    </span>
+                    <span class="text-sm truncate">${escapeHtml(ch.channel)}</span>
+                </button>
+            `).join('');
+        }
+
+        // --- 7. WATCH VIEW & VIDEO PLAYER ---
+        function openWatchView(videoId) {
+            const video = videos.find(v => v.id === videoId);
+            if (!video) return;
+
+            currentWatchVideo = video;
+            descriptionExpanded = false;
+
+            // Switch views
+            document.getElementById('gridView').classList.add('hidden');
+            document.getElementById('watchView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Populate Metadata
+            document.getElementById('watchTitle').textContent = video.title;
+            document.getElementById('watchChannelName').innerHTML = `${escapeHtml(video.channel)} <i data-lucide="check-circle-2" class="w-4 h-4 text-gray-400"></i>`;
+            document.getElementById('watchSubCount').textContent = video.subscribers;
+            
+            const avatar = document.getElementById('watchChannelAvatar');
+            avatar.textContent = video.channel.charAt(0).toUpperCase();
+            avatar.style.backgroundColor = video.channelColor;
+
+            document.getElementById('watchViews').textContent = video.views;
+            document.getElementById('watchDate').textContent = video.uploadedAt;
+            document.getElementById('watchCategoryTag').textContent = `#${video.category}`;
+            
+            const descEl = document.getElementById('watchDescription');
+            descEl.textContent = video.description;
+            descEl.classList.add('line-clamp-2');
+            document.getElementById('descToggleText').textContent = "Ko'proq ko'rsatish";
+
+            updateEngagementUI();
+            renderComments();
+            renderRecommendations(video.id);
+            loadVideoSource(video);
+            lucide.createIcons();
+        }
+
+        function closeWatchView(rerender = true) {
+            stopAllPlayers();
+            currentWatchVideo = null;
+            document.getElementById('watchView').classList.add('hidden');
+            document.getElementById('gridView').classList.remove('hidden');
+            if (rerender) renderVideoGrid();
+        }
+
+        function stopAllPlayers() {
+            videoEl.pause();
+            videoEl.removeAttribute('src');
+            videoEl.load();
+            
+            iframeEl.src = '';
+            iframeEl.classList.add('hidden');
+
+            stopCanvasFallback();
+            canvasEl.classList.add('hidden');
+            videoEl.classList.remove('hidden');
+            customControls.classList.remove('hidden');
+            centerPlayIndicator.classList.remove('hidden');
+        }
+
+        function loadVideoSource(video) {
+            stopAllPlayers();
+            currentSpeedIdx = 1;
+            document.getElementById('speedBtn').textContent = '1x';
+
+            // Check if YouTube URL
+            const ytEmbedUrl = parseYouTubeEmbed(video.videoUrl);
+            if (ytEmbedUrl) {
+                videoEl.classList.add('hidden');
+                customControls.classList.add('hidden');
+                centerPlayIndicator.classList.add('hidden');
+                iframeEl.classList.remove('hidden');
+                iframeEl.src = ytEmbedUrl;
+                return;
+            }
+
+            // If no URL provided (e.g. custom video without URL), launch procedural canvas player directly
+            if (!video.videoUrl) {
+                startCanvasFallback(video);
+                return;
+            }
+
+            // Try loading standard HTML5 MP4/Blob video
+            usingFallbackCanvas = false;
+            videoEl.classList.remove('hidden');
+            videoEl.src = video.videoUrl;
+            videoEl.playbackRate = 1;
+            
+            const playPromise = videoEl.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    updatePlayIcons(true);
+                }).catch(() => {
+                    // Autoplay blocked or source unreachable -> fallback if error occurs
+                    updatePlayIcons(false);
+                });
+            }
+        }
+
+        function parseYouTubeEmbed(url) {
+            if (!url) return null;
+            const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+            const match = url.match(regExp);
+            return match && match[1] ? `https://www.youtube.com/embed/${match[1]}?autoplay=1` : null;
+        }
+
+        // --- 8. HTML5 PLAYER CONTROLS & PROCEDURAL CANVAS FALLBACK ---
+        function setupVideoPlayerEvents() {
+            // If HTML5 video fails to load (e.g., offline or CORS), seamlessly switch to Canvas Player
+            videoEl.addEventListener('error', () => {
+                if (currentWatchVideo && !usingFallbackCanvas) {
+                    startCanvasFallback(currentWatchVideo);
+                }
+            });
+
+            videoEl.addEventListener('timeupdate', () => {
+                if (usingFallbackCanvas) return;
+                const current = videoEl.currentTime;
+                const dur = videoEl.duration || 1;
+                seekSlider.value = (current / dur) * 100;
+                document.getElementById('currentTimeText').textContent = formatTime(current);
+                document.getElementById('durationText').textContent = formatTime(dur);
+            });
+
+            videoEl.addEventListener('play', () => updatePlayIcons(true));
+            videoEl.addEventListener('pause', () => updatePlayIcons(false));
+            videoEl.addEventListener('ended', () => updatePlayIcons(false));
+
+            seekSlider.addEventListener('input', (e) => {
+                const pct = parseFloat(e.target.value) / 100;
+                if (usingFallbackCanvas) {
+                    canvasElapsed = pct * CANVAS_DURATION;
+                    canvasStartTime = performance.now() - canvasElapsed * 1000;
+                } else if (videoEl.duration) {
+                    videoEl.currentTime = pct * videoEl.duration;
+                }
+            });
+        }
+
+        function togglePlayPause() {
+            if (usingFallbackCanvas) {
+                canvasIsPlaying = !canvasIsPlaying;
+                if (canvasIsPlaying) {
+                    canvasStartTime = performance.now() - canvasElapsed * 1000;
+                    runCanvasLoop();
+                }
+                updatePlayIcons(canvasIsPlaying);
+                return;
+            }
+
+            if (videoEl.paused) {
+                videoEl.play();
+            } else {
+                videoEl.pause();
+            }
+        }
+
+        function updatePlayIcons(isPlaying) {
+            const ctrlIcon = document.getElementById('ctrlPlayIcon');
+            const centerIcon = document.getElementById('centerPlayIcon');
+            const iconName = isPlaying ? 'pause' : 'play';
+            
+            ctrlIcon.setAttribute('data-lucide', iconName);
+            centerIcon.setAttribute('data-lucide', iconName);
+            lucide.createIcons();
+        }
+
+        function toggleMute() {
+            if (usingFallbackCanvas) return;
+            videoEl.muted = !videoEl.muted;
+            const volIcon = document.getElementById('ctrlVolIcon');
+            volIcon.setAttribute('data-lucide', videoEl.muted ? 'volume-x' : 'volume-2');
+            lucide.createIcons();
+        }
+
+        function changeVolume(val) {
+            if (usingFallbackCanvas) return;
+            videoEl.volume = parseFloat(val);
+            videoEl.muted = val == 0;
+            const volIcon = document.getElementById('ctrlVolIcon');
+            volIcon.setAttribute('data-lucide', val == 0 ? 'volume-x' : 'volume-2');
+            lucide.createIcons();
+        }
+
+        function cyclePlaybackSpeed() {
+            currentSpeedIdx = (currentSpeedIdx + 1) % playbackSpeeds.length;
+            const speed = playbackSpeeds[currentSpeedIdx];
+            videoEl.playbackRate = speed;
+            document.getElementById('speedBtn').textContent = `${speed}x`;
+        }
+
+        function toggleFullscreen() {
+            const wrapper = document.getElementById('playerWrapper');
+            if (!document.fullscreenElement) {
+                wrapper.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        // Built-in HTML5 Canvas Procedural Video Player (100% reliable fallback)
+        function startCanvasFallback(video) {
+            usingFallbackCanvas = true;
+            videoEl.classList.add('hidden');
+            canvasEl.classList.remove('hidden');
+            
+            canvasElapsed = 0;
+            canvasStartTime = performance.now();
+            canvasIsPlaying = true;
+            updatePlayIcons(true);
+            runCanvasLoop();
+        }
+
+        function stopCanvasFallback() {
+            usingFallbackCanvas = false;
+            canvasIsPlaying = false;
+            if (canvasAnimId) {
+                cancelAnimationFrame(canvasAnimId);
+                canvasAnimId = null;
+            }
+        }
+
+        function runCanvasLoop() {
+            if (!usingFallbackCanvas || !currentWatchVideo) return;
+
+            const ctx = canvasEl.getContext('2d');
+            if (canvasEl.width !== canvasEl.clientWidth || canvasEl.height !== canvasEl.clientHeight) {
+                canvasEl.width = canvasEl.clientWidth || 800;
+                canvasEl.height = canvasEl.clientHeight || 450;
+            }
+
+            if (canvasIsPlaying) {
+                const speed = playbackSpeeds[currentSpeedIdx];
+                canvasElapsed = ((performance.now() - canvasStartTime) / 1000) * speed;
+                if (canvasElapsed >= CANVAS_DURATION) {
+                    canvasElapsed = 0;
+                    canvasStartTime = performance.now();
+                }
+                seekSlider.value = (canvasElapsed / CANVAS_DURATION) * 100;
+                document.getElementById('currentTimeText').textContent = formatTime(canvasElapsed);
+                document.getElementById('durationText').textContent = formatTime(CANVAS_DURATION);
+            }
+
+            const w = canvasEl.width;
+            const h = canvasEl.height;
+            const t = canvasElapsed;
+
+            // Animated Gradient Background
+            const grad = ctx.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0, currentWatchVideo.thumbColors[0]);
+            grad.addColorStop(1, currentWatchVideo.thumbColors[1]);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Animated Floating Geometric Shapes
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+            for (let i = 0; i < 6; i++) {
+                const x = (w * 0.2 * i + Math.sin(t * 1.2 + i) * 60 + w) % w;
+                const y = (h * 0.5 + Math.cos(t * 0.9 + i * 1.5) * (h * 0.3));
+                const r = 30 + (i * 12);
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Equalizer Bars
+            const barCount = 24;
+            const barWidth = (w * 0.5) / barCount;
+            const startX = w * 0.25;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+            for (let i = 0; i < barCount; i++) {
+                const barH = canvasIsPlaying 
+                    ? (Math.abs(Math.sin(t * 5 + i * 0.6)) * 55 + 10) 
+                    : 12;
+                ctx.fillRect(startX + i * (barWidth + 3), h * 0.72 - barH, barWidth, barH);
+            }
+
+            // Center Emoji & Title
+            ctx.font = `${Math.floor(h * 0.16)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(currentWatchVideo.thumbEmoji, w / 2, h * 0.36);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `bold ${Math.max(16, Math.floor(w * 0.026))}px Inter, sans-serif`;
+            ctx.fillText(currentWatchVideo.title.slice(0, 48), w / 2, h * 0.52);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.font = `500 ${Math.max(12, Math.floor(w * 0.017))}px Inter, sans-serif`;
+            ctx.fillText(`${currentWatchVideo.channel} • Jonli Vizual Oqim`, w / 2, h * 0.59);
+
+            if (canvasIsPlaying) {
+                canvasAnimId = requestAnimationFrame(runCanvasLoop);
+            }
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds) || seconds < 0) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        // --- 9. ENGAGEMENT: LIKE, DISLIKE, SUBSCRIBE, SHARE, DESCRIPTION ---
+        function updateEngagementUI() {
+            if (!currentWatchVideo) return;
+
+            // Subscribe Button
+            const subBtn = document.getElementById('subscribeBtn');
+            if (currentWatchVideo.subscribed) {
+                subBtn.textContent = "Obuna bo'lingan ✓";
+                subBtn.className = "px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-yt-card dark:text-white dark:hover:bg-yt-hover border border-gray-300 dark:border-white/15";
+            } else {
+                subBtn.textContent = "Obuna bo'lish";
+                subBtn.className = "px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 bg-gray-900 text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200";
+            }
+
+            // Like & Dislike
+            const likeBtn = document.getElementById('likeBtn');
+            const dislikeBtn = document.getElementById('dislikeBtn');
+            document.getElementById('likeCountText').textContent = formatCompactNumber(currentWatchVideo.likes);
+
+            likeBtn.classList.toggle('text-blue-600', currentWatchVideo.liked);
+            likeBtn.classList.toggle('dark:text-blue-400', currentWatchVideo.liked);
+            likeBtn.classList.toggle('font-bold', currentWatchVideo.liked);
+
+            dislikeBtn.classList.toggle('text-yt-red', currentWatchVideo.disliked);
+        }
+
+        function toggleSubscribe() {
+            if (!currentWatchVideo) return;
+            const newState = !currentWatchVideo.subscribed;
+            // Sync subscription across all videos of the same channel
+            videos.forEach(v => {
+                if (v.channel === currentWatchVideo.channel) {
+                    v.subscribed = newState;
+                }
+            });
+            updateEngagementUI();
+            renderSidebarSubscriptions();
+            showToast(newState ? `${currentWatchVideo.channel} kanaliga obuna bo'ldingiz` : 'Obuna bekor qilindi');
+        }
+
+        function toggleLike() {
+            if (!currentWatchVideo) return;
+            if (currentWatchVideo.liked) {
+                currentWatchVideo.liked = false;
+                currentWatchVideo.likes--;
+            } else {
+                currentWatchVideo.liked = true;
+                currentWatchVideo.likes++;
+                if (currentWatchVideo.disliked) currentWatchVideo.disliked = false;
+            }
+            updateEngagementUI();
+        }
+
+        function toggleDislike() {
+            if (!currentWatchVideo) return;
+            if (currentWatchVideo.disliked) {
+                currentWatchVideo.disliked = false;
+            } else {
+                currentWatchVideo.disliked = true;
+                if (currentWatchVideo.liked) {
+                    currentWatchVideo.liked = false;
+                    currentWatchVideo.likes--;
+                }
+            }
+            updateEngagementUI();
+        }
+
+        function shareVideo() {
+            const dummyUrl = `${window.location.origin}/watch?v=${currentWatchVideo ? currentWatchVideo.id : 'video'}`;
+            const tempInput = document.createElement('input');
+            tempInput.value = dummyUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {}
+            document.body.removeChild(tempInput);
+            showToast('Video havolasi nusxalandi!');
+        }
+
+        function toggleDescription() {
+            descriptionExpanded = !descriptionExpanded;
+            const descEl = document.getElementById('watchDescription');
+            const toggleText = document.getElementById('descToggleText');
+            if (descriptionExpanded) {
+                descEl.classList.remove('line-clamp-2');
+                toggleText.textContent = "Kamroq ko'rsatish";
+            } else {
+                descEl.classList.add('line-clamp-2');
+                toggleText.textContent = "Ko'proq ko'rsatish";
+            }
+        }
+
+        // --- 10. COMMENTS SECTION ---
+        function showCommentActions(show) {
+            const actions = document.getElementById('commentActions');
+            if (show) {
+                actions.classList.remove('hidden');
+                actions.classList.add('flex');
+            } else {
+                actions.classList.add('hidden');
+                actions.classList.remove('flex');
+            }
+        }
+
+        function cancelComment() {
+            document.getElementById('commentInput').value = '';
+            showCommentActions(false);
+        }
+
+        function addComment(e) {
+            e.preventDefault();
+            if (!currentWatchVideo) return;
+            const input = document.getElementById('commentInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            currentWatchVideo.comments.unshift({
+                user: 'Siz (Foydalanuvchi)',
+                text: text,
+                time: 'Hozirgina',
+                color: '#ff0000'
+            });
+
+            input.value = '';
+            showCommentActions(false);
+            renderComments();
+            showToast('Izohingiz qo‘shildi!');
+        }
+
+        function renderComments() {
+            if (!currentWatchVideo) return;
+            const list = document.getElementById('commentsList');
+            const countEl = document.getElementById('commentCount');
+            countEl.textContent = currentWatchVideo.comments.length;
+
+            if (currentWatchVideo.comments.length === 0) {
+                list.innerHTML = `<p class="text-sm text-gray-500 dark:text-yt-muted py-4">Hozircha izohlar yo'q. Birinchi bo'lib fikr bildiring!</p>`;
+                return;
+            }
+
+            list.innerHTML = currentWatchVideo.comments.map(c => `
+                <div class="flex items-start gap-3 animate-fade-in">
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0 mt-0.5"
+                         style="background-color: ${c.color}">
+                        ${c.user.charAt(0).toUpperCase()}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold">${escapeHtml(c.user)}</span>
+                            <span class="text-xs text-gray-500 dark:text-yt-muted">${c.time}</span>
+                        </div>
+                        <p class="text-sm mt-1 text-gray-800 dark:text-gray-200 break-words">${escapeHtml(c.text)}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- 11. RECOMMENDATIONS ("Keyingi videolar") ---
+        function renderRecommendations(currentId) {
+            const list = document.getElementById('recommendedList');
+            const recs = videos.filter(v => v.id !== currentId);
+
+            list.innerHTML = recs.map(v => `
+                <div onclick="openWatchView('${v.id}')" class="flex gap-2.5 cursor-pointer group">
+                    <div class="relative w-40 aspect-video rounded-lg overflow-hidden shrink-0 bg-gray-200 dark:bg-yt-card">
+                        <div class="w-full h-full flex items-center justify-center text-white transition-transform duration-200 group-hover:scale-105"
+                             style="background: linear-gradient(135deg, ${v.thumbColors[0]}, ${v.thumbColors[1]});">
+                            <span class="text-2xl">${v.thumbEmoji}</span>
+                        </div>
+                        <span class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/85 text-white text-[10px] font-semibold">
+                            ${v.duration}
+                        </span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="text-sm font-semibold leading-snug line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                            ${escapeHtml(v.title)}
+                        </h4>
+                        <p class="text-xs text-gray-600 dark:text-yt-muted mt-1 truncate">${escapeHtml(v.channel)}</p>
+                        <p class="text-[11px] text-gray-500 dark:text-yt-muted mt-0.5">${v.views}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function playNextRecommended() {
+            if (!currentWatchVideo) return;
+            const idx = videos.findIndex(v => v.id === currentWatchVideo.id);
+            const nextVideo = videos[(idx + 1) % videos.length];
+            openWatchView(nextVideo.id);
+        }
+
+        // --- 12. UPLOAD / ADD NEW VIDEO MODAL ---
+        function openUploadModal() {
+            document.getElementById('uploadModal').classList.remove('hidden');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.add('hidden');
+            document.getElementById('newVideoTitle').value = '';
+            document.getElementById('newVideoChannel').value = '';
+            document.getElementById('newVideoUrl').value = '';
+            document.getElementById('newVideoDesc').value = '';
+            selectedLocalFileUrl = null;
+            document.getElementById('selectedFileName').textContent = 'MP4, WebM yoki OGG faylni tanlang';
+        }
+
+        function switchUploadSource(type) {
+            uploadSourceType = type;
+            const urlBtn = document.getElementById('tabUrlBtn');
+            const fileBtn = document.getElementById('tabFileBtn');
+            const urlInput = document.getElementById('urlSourceInput');
+            const fileInput = document.getElementById('fileSourceInput');
+
+            if (type === 'url') {
+                urlBtn.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-yt-red text-white transition-colors';
+                fileBtn.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-yt-card text-gray-700 dark:text-gray-300 transition-colors';
+                urlInput.classList.remove('hidden');
+                fileInput.classList.add('hidden');
+            } else {
+                fileBtn.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-yt-red text-white transition-colors';
+                urlBtn.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-yt-card text-gray-700 dark:text-gray-300 transition-colors';
+                fileInput.classList.remove('hidden');
+                urlInput.classList.add('hidden');
+            }
+        }
+
+        function handleFileSelect(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                selectedLocalFileUrl = URL.createObjectURL(file);
+                document.getElementById('selectedFileName').textContent = `Tanlandi: ${file.name}`;
+            }
+        }
+
+        function handleAddVideo(e) {
+            e.preventDefault();
+            const title = document.getElementById('newVideoTitle').value.trim();
+            const channel = document.getElementById('newVideoChannel').value.trim();
+            const category = document.getElementById('newVideoCategory').value;
+            const desc = document.getElementById('newVideoDesc').value.trim() || `${channel} kanalidan yangi video!`;
+            
+            let finalUrl = '';
+            if (uploadSourceType === 'url') {
+                finalUrl = document.getElementById('newVideoUrl').value.trim();
+            } else if (selectedLocalFileUrl) {
+                finalUrl = selectedLocalFileUrl;
+            }
+
+            const catConfig = {
+                'Texnologiya': { colors: ['#2563eb', '#06b6d4'], emoji: '🚀' },
+                'Musiqa': { colors: ['#db2777', '#8b5cf6'], emoji: '🎵' },
+                "O'yinlar": { colors: ['#ea580c', '#dc2626'], emoji: '🎮' },
+                'Tabiat': { colors: ['#059669', '#10b981'], emoji: '🌿' },
+                'Komediya': { colors: ['#d97706', '#f59e0b'], emoji: '🎭' }
+            };
+
+            const style = catConfig[category] || { colors: ['#ff0000', '#9333ea'], emoji: '🎬' };
+
+            const newVideo = {
+                id: 'v_' + Date.now(),
+                title,
+                channel,
+                channelColor: style.colors[0],
+                subscribers: '12 ming obunachi',
+                views: '1 marta ko‘rildi',
+                viewsNum: 1,
+                uploadedAt: 'Hozirgina',
+                duration: finalUrl ? '05:24' : '00:45',
+                category,
+                trending: false,
+                likes: 1,
+                liked: true,
+                disliked: false,
+                subscribed: true,
+                videoUrl: finalUrl,
+                thumbColors: style.colors,
+                thumbEmoji: style.emoji,
+                description: desc,
+                comments: []
+            };
+
+            videos.unshift(newVideo);
+            closeUploadModal();
+            renderSidebarSubscriptions();
+            openWatchView(newVideo.id);
+            showToast('Yangi video muvaffaqiyatli qo‘shildi!');
+        }
+
+        // --- 13. UI UTILITIES (THEME, SIDEBAR, TOAST, FORMATTERS) ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('desktopSidebar');
+            const main = document.getElementById('mainContent');
+            const labels = document.querySelectorAll('.nav-label');
+            const extras = document.querySelectorAll('.sidebar-extra');
+
+            isSidebarCollapsed = !isSidebarCollapsed;
+
+            if (isSidebarCollapsed) {
+                sidebar.classList.remove('w-60');
+                sidebar.classList.add('w-20');
+                main.classList.remove('md:ml-60');
+                main.classList.add('md:ml-20');
+                labels.forEach(el => el.classList.add('hidden'));
+                extras.forEach(el => el.classList.add('hidden'));
+            } else {
+                sidebar.classList.remove('w-20');
+                sidebar.classList.add('w-60');
+                main.classList.remove('md:ml-20');
+                main.classList.add('md:ml-60');
+                labels.forEach(el => el.classList.remove('hidden'));
+                extras.forEach(el => el.classList.remove('hidden'));
+            }
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2800);
+        }
+
+        function formatCompactNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1).replace('.0', '') + ' mln';
+            if (num >= 1000) return (num / 1000).toFixed(1).replace('.0', '') + ' ming';
+            return num.toString();
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
